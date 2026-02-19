@@ -1,0 +1,39 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Página no encontrada";
+}
+
+<div class="container">
+    <div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+        <div class="col-md-6 text-center">
+            <div class="display-1 fw-bold text-soft-primary mb-2" style="opacity: 0.5; letter-spacing: -5px;">
+                404
+            </div>
+
+            <h2 class="fw-light text-nord0 mb-3">Vaya, parece que te has perdido...</h2>
+
+            <p class="text-muted mb-5">
+                La página que buscas no existe o ha sido movida a una nueva ubicación en el Ártico.
+            </p>
+
+            <div class="d-flex justify-content-center gap-3">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary shadow-sm px-4 py-2">
+                    <i class="bi bi-house-door me-2"></i>Volver al Inicio
+                </a>
+                <button onclick="history.back()" class="btn btn-link link-muted">
+                    Regresar atrás
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Estilo específico para resaltar el 404 sin que sea agresivo */
+    .text-soft-primary {
+        color: var(--nord10);
+        background: linear-gradient(180deg, var(--nord10) 0%, rgba(255,255,255,0) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+</style>

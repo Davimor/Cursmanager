@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  cursmanager-web:
+    container_name: cursmanager-web
+    build:
+      context: .             # Punto clave: La raíz donde está el archivo .sln
+      dockerfile: Cursmanager/Dockerfile # Ruta hacia el Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      # IMPORTANTE: Aquí la IP debe ser la del servidor donde está el SQL
+      - ConnectionStrings__DefaultConnection=Server=192.168.1.XX;Database=LumenDB;User Id=sa;Password=Tu_Password_Segura_123!;TrustServerCertificate=True
+    # Como la BD es externa, NO usamos depends_on ni servicio de db aquí
+    restart: always

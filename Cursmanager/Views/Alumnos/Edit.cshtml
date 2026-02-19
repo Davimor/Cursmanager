@@ -5,26 +5,38 @@
 }
 
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Ficha Académica: @Model.Nombre @Model.Ape1</h2>
-        <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a asp-action="Index" class="link-muted">Alumnos</a></li>
+                    <li class="breadcrumb-item active text-nord0" aria-current="page">Edición de ficha</li>
+                </ol>
+            </nav>
+            <h2 class="fw-light m-0">@Model.Nombre @Model.Ape1 @Model.Ape2</h2>
+        </div>
+        <a asp-action="Index" class="btn btn-link link-muted p-0 mb-1">
+            <i class="bi bi-arrow-left"></i> Volver al listado
+        </a>
     </div>
 
     <div class="row">
         <div class="col-lg-5">
-            <div class="card shadow-sm border-0 mb-4">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="bi bi-person-badge"></i> Datos del Alumno</h5>
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-soft-primary py-3">
+                    <h6 class="mb-0 text-primary fw-bold">
+                        <i class="bi bi-person-badge me-2"></i>Información Académica
+                    </h6>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-4">
                     <form asp-action="Edit">
-                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <div asp-validation-summary="ModelOnly" class="alert bg-soft-danger small"></div>
                         <input type="hidden" asp-for="Id" />
                         <input type="hidden" asp-for="IsDeleted" />
 
                         <div class="mb-3">
                             <label asp-for="Nombre" class="form-label">Nombre</label>
-                            <input asp-for="Nombre" class="form-control" />
+                            <input asp-for="Nombre" class="form-control" placeholder="Ej. Ana" />
                         </div>
 
                         <div class="row">
@@ -39,17 +51,17 @@
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="Email" class="form-label">Email Personal</label>
-                            <input asp-for="Email" class="form-control" />
+                            <label asp-for="Email" class="form-label">Email Institucional</label>
+                            <input asp-for="Email" class="form-control" placeholder="usuario@escuela.com" />
                         </div>
 
-                        <div class="mb-3">
+                        <div class="mb-4">
                             <label asp-for="FechaNacimiento" class="form-label">Fecha de Nacimiento</label>
                             <input asp-for="FechaNacimiento" class="form-control" type="date" />
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="bi bi-save"></i> Guardar Cambios Alumno
+                        <button type="submit" class="btn btn-primary w-100 shadow-sm py-2">
+                            <i class="bi bi-check2-circle me-1"></i> Actualizar Ficha
                         </button>
                     </form>
                 </div>
@@ -57,22 +69,25 @@
         </div>
 
         <div class="col-lg-7">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-people"></i> Contactos y Familiares</h5>
-                    <a asp-controller="Contactos" asp-action="Create" asp-route-alumnoId="@Model.Id" class="btn btn-sm btn-light">
-                        <i class="bi bi-plus-circle"></i> Añadir Familiar
+            <div class="card shadow-sm">
+                <div class="card-header bg-soft-info py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 text-info fw-bold">
+                        <i class="bi bi-people me-2"></i>Contactos y Familiares
+                    </h6>
+                    <a asp-controller="Contactos" asp-action="Create" asp-route-alumnoId="@Model.Id" 
+                       class="btn btn-primary btn-sm px-3 shadow-sm">
+                        <i class="bi bi-plus-lg"></i> Añadir
                     </a>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
                                 <tr>
-                                    <th>Relación</th>
+                                    <th class="ps-4">Relación</th>
                                     <th>Nombre</th>
-                                    <th>Teléfono / Email</th>
-                                    <th class="text-end">Acciones</th>
+                                    <th>Contacto</th>
+                                    <th class="text-end pe-4">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -81,33 +96,41 @@
                                     foreach (var c in Model.Contactos)
                                     {
                                         <tr>
-                                            <td><span class="badge bg-secondary">@c.Relacion</span></td>
-                                            <td><strong>@c.Nombre</strong></td>
-                                            <td>
-                                                <i class="bi bi-telephone"></i> @c.Telefono <br />
-                                                <small class="text-muted">@c.Email</small>
+                                            <td class="ps-4">
+                                                @* Si no hay relación, ponemos un genérico para que el badge no salga vacío *@
+                                                <span class="badge bg-info">@(string.IsNullOrEmpty(c.Relacion) ? "Familiar" : c.Relacion)</span>
                                             </td>
-                                            <td class="text-end">
-                                                <div class="btn-group">
-                                                    <a asp-controller="Contactos" asp-action="Edit" asp-route-id="@c.Id" class="btn btn-outline-warning btn-sm">Editar</a>
-        
+                                            <td>
+                                                <span class="fw-semibold">@c.Nombre</span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex flex-column">
+                                                    <small><i class="bi bi-telephone text-muted me-1"></i> @(string.IsNullOrEmpty(c.Telefono) ? "---" : c.Telefono)</small>
+                                                    @if (!string.IsNullOrEmpty(c.Email))
+                                                    {
+                                                        <small class="text-muted"><i class="bi bi-envelope me-1"></i> @c.Email</small>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td class="text-end pe-4">
+                                                @* Botones más sencillos y limpios *@
+                                                <div class="d-flex justify-content-end gap-2">
+                                                    <a asp-controller="Contactos" asp-action="Edit" asp-route-id="@c.Id" 
+                                                        class="btn btn-sm btn-light text-warning shadow-none border" title="Editar">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+
                                                     <form asp-controller="Contactos" asp-action="Delete" asp-route-id="@c.Id" method="post" 
-                                                          onsubmit="return confirm('¿Seguro que quieres eliminar a @c.Nombre?')" style="display:inline;">
+                                                            onsubmit="return confirm('¿Eliminar a @c.Nombre?')" class="d-inline">
                                                         @Html.AntiForgeryToken()
-                                                        <button type="submit" class="btn btn-outline-danger btn-sm">Borrar</button>
+                                                        <button type="submit" class="btn btn-sm btn-light text-danger shadow-none border" title="Borrar">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
                                                     </form>
                                                 </div>
                                             </td>
                                         </tr>
                                     }
-                                }
-                                else
-                                {
-                                    <tr>
-                                        <td colspan="4" class="text-center text-muted py-4">
-                                            No hay contactos registrados para este alumno.
-                                        </td>
-                                    </tr>
                                 }
                             </tbody>
                         </table>

@@ -1,31 +1,61 @@
+using Cursmanager.Data;
 using Cursmanager.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 
 namespace Cursmanager.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private readonly ApplicationDbContext _context;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ApplicationDbContext context,ILogger<HomeController> logger)
         {
+            _context = context;
             _logger = logger;
         }
 
-        public IActionResult Index()
+        [Authorize]
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var model = new DashboardViewModel
+            {
+                TotalAlumnos = await _context.Alumnos.CountAsync(a => !a.IsDeleted),
+                TotalClases = await _context.Clases.CountAsync(),
+                TotalAsignaciones = await _context.AsignacionesAlumnos.CountAsync(),
+
+                UltimosAlumnos = await _context.Alumnos
+                    .Where(a => !a.IsDeleted)
+                    .OrderByDescending(a => a.Id)
+                    .Take(5)
+                .ToListAsync(),
+
+                ClasesPopulares = await _context.Clases
+                    .Include(c => c.Asignaciones)
+                    .OrderByDescending(c => c.Asignaciones.Count)
+                    .Take(5)
+                    .ToListAsync()
+            };
+
+            return View(model);
         }
 
-        public IActionResult Privacy()
+        [AllowAnonymous]
+        public IActionResult NotFoundPage()
         {
-            return View();
+            return View("NotFound");
         }
 
+
+        [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
+            // Captura el ID de la petición para que el usuario pueda reportarlo
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }

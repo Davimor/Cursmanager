@@ -191,3 +191,20 @@ a {
     color: var(--nord3) !important;
     font-size: 0.85rem;
 }
+
+/* Botones de acción minimalistas */
+.btn-light {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+
+    .btn-light:hover {
+        background-color: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+    }
+
+/* Para que los iconos tengan el tamaño correcto */
+.btn-sm i {
+    font-size: 0.85rem;
+    line-height: 1;
+}
