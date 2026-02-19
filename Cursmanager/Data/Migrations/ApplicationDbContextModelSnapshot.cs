@@ -38,6 +38,10 @@ namespace Cursmanager.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Direccion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -49,6 +53,10 @@ namespace Cursmanager.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Observaciones")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -68,6 +76,9 @@ namespace Cursmanager.Data.Migrations
                     b.Property<int>("AlumnoId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("AlumnoId1")
+                        .HasColumnType("int");
+
                     b.Property<int>("ClaseId")
                         .HasColumnType("int");
 
@@ -77,6 +88,8 @@ namespace Cursmanager.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AlumnoId");
+
+                    b.HasIndex("AlumnoId1");
 
                     b.HasIndex("ClaseId");
 
@@ -426,6 +439,10 @@ namespace Cursmanager.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Cursmanager.Models.Alumno", null)
+                        .WithMany("Asignaciones")
+                        .HasForeignKey("AlumnoId1");
+
                     b.HasOne("Cursmanager.Models.Clase", "Clase")
                         .WithMany("Asignaciones")
                         .HasForeignKey("ClaseId")
@@ -444,7 +461,7 @@ namespace Cursmanager.Data.Migrations
                         .HasForeignKey("AulaId");
 
                     b.HasOne("Cursmanager.Models.Curso", "Curso")
-                        .WithMany()
+                        .WithMany("Clases")
                         .HasForeignKey("CursoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -524,12 +541,19 @@ namespace Cursmanager.Data.Migrations
 
             modelBuilder.Entity("Cursmanager.Models.Alumno", b =>
                 {
+                    b.Navigation("Asignaciones");
+
                     b.Navigation("Contactos");
                 });
 
             modelBuilder.Entity("Cursmanager.Models.Clase", b =>
                 {
                     b.Navigation("Asignaciones");
+                });
+
+            modelBuilder.Entity("Cursmanager.Models.Curso", b =>
+                {
+                    b.Navigation("Clases");
                 });
 #pragma warning restore 612, 618
         }

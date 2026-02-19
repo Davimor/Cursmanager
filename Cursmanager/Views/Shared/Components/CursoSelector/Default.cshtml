@@ -1,0 +1,10 @@
+﻿@model List<Cursmanager.Models.Curso>
+<form asp-controller="Cursos" asp-action="SetCurso" method="post" class="d-flex align-items-center">
+    <select name="cursoId" onchange="this.form.submit()" class="form-select form-select-sm bg-light border-0">
+        <option value="">-- Seleccionar Curso --</option>
+        @foreach (var c in Model)
+        {
+            <option value="@c.Id" selected="@(ViewBag.CursoIdActual == c.Id.ToString())">@c.Nombre</option>
+        }
+    </select>
+</form>

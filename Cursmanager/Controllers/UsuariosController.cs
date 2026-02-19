@@ -114,6 +114,43 @@ public class UsuariosController : Controller
         return View(model);
     }
 
+    public async Task<IActionResult> CambiarPassword(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user == null) return NotFound();
+
+        var model = new CambiarPasswordViewModel { Id = id, Email = user.Email };
+        return View(model);
+    }
+
+    // POST: Usuarios/CambiarPassword
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CambiarPassword(CambiarPasswordViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+
+        var user = await _userManager.FindByIdAsync(model.Id);
+        if (user == null) return NotFound();
+
+        // 1. Eliminamos la password actual (sin pedir la vieja)
+        await _userManager.RemovePasswordAsync(user);
+
+        // 2. Añadimos la nueva
+        var result = await _userManager.AddPasswordAsync(user, model.NuevaPassword);
+
+        if (result.Succeeded)
+        {
+            TempData["Mensaje"] = $"Contraseña actualizada para {user.Email}";
+            return RedirectToAction("Index"); // Vuelve al listado de usuarios
+        }
+
+        foreach (var error in result.Errors)
+        {
+            ModelState.AddModelError("", error.Description);
+        }
+        return View(model);
+    }
 
 
 }

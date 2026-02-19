@@ -1,0 +1,74 @@
+﻿@model Cursmanager.Models.Clase
+
+@{
+    ViewData["Title"] = "Detalles de la Clase";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-book-half me-2 text-primary"></i>@Model.Nombre</h2>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Editar</a>
+            <a asp-action="Index" class="btn btn-light border">Volver</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="mb-0">Información General</h5>
+                </div>
+                <div class="card-body">
+                    <p>
+                        <strong>Catequista/Maestro:</strong> <br />
+                        <span class="badge bg-info text-dark">
+                            @(Model.Tutor?.NombreCompleto ?? "No asignado")
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between">
+                    <h5 class="mb-0">Alumnos Inscritos</h5>
+                    <span class="badge bg-primary rounded-pill">@(Model.Asignaciones?.Count ?? 0)</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nombre del Alumno</th>
+                                    <th>Fecha de Inscripción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Asignaciones != null && Model.Asignaciones.Any())
+                                {
+                                    foreach (var asignacion in Model.Asignaciones)
+                                    {
+                                        <tr>
+                                            <td>@asignacion.Alumno?.Nombre @asignacion.Alumno?.Ape1</td>
+                                            <td>@asignacion.FechaInscripcion.ToShortDateString()</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="2" class="text-center py-4 text-muted">
+                                            No hay alumnos inscritos en esta clase aún.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

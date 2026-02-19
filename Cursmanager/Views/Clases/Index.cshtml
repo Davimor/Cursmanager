@@ -5,27 +5,29 @@
     <a asp-action="Create" class="btn btn-primary">Crear Clase</a>
 </div>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Nombre Clase</th>
-            <th>Año/Curso</th>
-            <th>Aula</th>
-            <th class="text-center">Gestión</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
+<div class="table-responsive border-0">
+    <table class="table align-middle">
+        <thead>
             <tr>
-                <td><strong>@item.Nombre</strong></td>
-                <td>@item.Curso.Nombre</td>
-                <td>@item.Aula.Nombre</td>
-                <td class="text-center">
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Cambiar Aula/Profesor</a>
-                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">Detalles</a>
-                </td>
+                <th>Nombre Clase</th>
+                <th>Año/Curso</th>
+                <th>Aula</th>
+                <th class="text-center">Gestión</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><strong>@item.Nombre</strong></td>
+                    <td>@item.Curso?.Nombre</td>
+                    <td>@item.Aula?.Nombre</td>
+                    <td class="text-center">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Cambiar Aula/Profesor</a>
+                        <a asp-action="Detail" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">Detalles</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

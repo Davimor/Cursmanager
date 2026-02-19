@@ -1,4 +1,6 @@
-﻿namespace Cursmanager.Models
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Cursmanager.Models
 {
     public class Alumno
     {
@@ -7,8 +9,12 @@
         public string Ape1 { get; set; }
         public string Ape2 { get; set; }
         public string Email { get; set; }
+        public string Direccion { get; set; }
+        public string Observaciones { get; set; }
         public DateTime FechaNacimiento { get; set; }
         public bool IsDeleted { get; set; } = false; // Para el borrado lógico
         public virtual ICollection<Contacto>? Contactos { get; set; }
+        [InverseProperty("Alumno")]
+        public List<AsignacionAlumno> Asignaciones { get; set; } = new List<AsignacionAlumno>();
     }
 }

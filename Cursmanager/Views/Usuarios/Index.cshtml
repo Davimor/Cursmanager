@@ -40,6 +40,9 @@
                                 <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-link btn-sm">
                                     <i class="bi bi-pencil-square"></i> Modificar
                                 </a>
+                                <a asp-action="CambiarPassword" asp-route-id="@user.Id" class="btn btn-sm btn-outline-warning" title="Cambiar Password">
+                                    <i class="bi bi-key-fill"></i>
+                                </a>
                             </td>
                         </tr>
                     }

@@ -5,25 +5,27 @@
     <a asp-action="Create" class="btn btn-primary"> Registrar Aula</a>
 </div>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Nombre del Aula</th>
-            <th>Capacidad</th>
-            <th class="text-center">Opciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
+<div class="table-responsive border-0">
+    <table class="table align-middle">
+        <thead>
             <tr>
-                <td>@item.Nombre</td>
-                <td>@item.Capacidad alumnos</td>
-                <td class="text-center">
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
-                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Detalle</a>
-                </td>
+                <th>Nombre del Aula</th>
+                <th>Capacidad</th>
+                <th class="text-center">Opciones</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Nombre</td>
+                    <td>@item.Capacidad alumnos</td>
+                    <td class="text-center">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Detalle</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

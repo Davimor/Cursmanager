@@ -86,4 +86,60 @@ public class CursosController : Controller
         // Verificamos si existe algún curso con ese ID que no esté borrado lógicamente
         return _context.Cursos.Any(e => e.Id == id && !e.IsDeleted);
     }
+
+    public async Task<IActionResult> Detail(int? id) // Normalmente es Details (en plural), asegúrate de que coincida con tu enlace
+    {
+        if (id == null)
+        {
+            return NotFound();
+        }
+
+        // 1. Tu código actual: Trae el curso y todo su árbol de datos
+        var curso = await _context.Cursos
+            .Include(c => c.Clases)
+                .ThenInclude(cl => cl.Tutor)
+            .Include(c => c.Clases)
+                .ThenInclude(cl => cl.Asignaciones)
+                    .ThenInclude(a => a.Alumno)
+            .FirstOrDefaultAsync(m => m.Id == id);
+
+        if (curso == null)
+        {
+            return NotFound();
+        }
+
+        // --- AQUÍ EMPIEZA LO NUEVO ---
+
+        // 2. Buscamos alumnos que NO tengan ninguna asignación en clases de ESTE curso
+        // La lógica es: "Tráeme alumnos donde NINGUNA ( !Any ) de sus asignaciones apunte a este curso"
+        var alumnosSinClase = await _context.Alumnos
+            .Where(a => !a.Asignaciones.Any(asig => asig.Clase.CursoId == id))
+            .ToListAsync();
+
+        // 3. Metemos esa lista en la "mochila" (ViewBag) para que la vista la vea
+        ViewBag.AlumnosSinClase = alumnosSinClase;
+
+        // --- AQUÍ TERMINA LO NUEVO ---
+
+        return View(curso);
+    }
+
+    [HttpPost]
+    public IActionResult SetCurso(int? id)
+    {
+        if (id.HasValue)
+        {
+            // Guardamos el ID en una cookie que dura 1 año
+            Response.Cookies.Append("CursoSeleccionadoId", id.Value.ToString(),
+                new CookieOptions { Expires = DateTimeOffset.Now.AddYears(1) });
+        }
+        else
+        {
+            // Si elige "Ver todo", borramos la cookie
+            Response.Cookies.Delete("CursoSeleccionadoId");
+        }
+
+        // Volvemos a la página donde estábamos
+        return Redirect(Request.Headers["Referer"].ToString());
+    }
 }

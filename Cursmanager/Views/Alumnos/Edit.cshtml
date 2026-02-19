@@ -50,14 +50,24 @@
                             </div>
                         </div>
 
+                        <div class="mb-4">
+                            <label asp-for="FechaNacimiento" class="form-label">Fecha de Nacimiento</label>
+                            <input asp-for="FechaNacimiento" class="form-control" type="date" />
+                        </div>
+
                         <div class="mb-3">
                             <label asp-for="Email" class="form-label">Email Institucional</label>
                             <input asp-for="Email" class="form-control" placeholder="usuario@escuela.com" />
                         </div>
 
-                        <div class="mb-4">
-                            <label asp-for="FechaNacimiento" class="form-label">Fecha de Nacimiento</label>
-                            <input asp-for="FechaNacimiento" class="form-control" type="date" />
+                        <div class="mb-3">
+                            <label asp-for="Direccion" class="form-label">Dirección</label>
+                            <input asp-for="Direccion" class="form-control" placeholder="" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Observaciones" class="form-label">Observaciones</label>
+                            <textarea asp-for="Observaciones" class="form-control" placeholder="" ></textarea>
                         </div>
 
                         <button type="submit" class="btn btn-primary w-100 shadow-sm py-2">

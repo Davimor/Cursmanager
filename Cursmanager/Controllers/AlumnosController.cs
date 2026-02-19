@@ -85,7 +85,7 @@ public class AlumnosController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Ape1,Ape2,Email,FechaNacimiento,IsDeleted")] Alumno alumno)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Ape1,Ape2,Email,FechaNacimiento,IsDeleted,Direccion,Observaciones")] Alumno alumno)
     {
         if (id != alumno.Id) return NotFound();
 

@@ -33,44 +33,46 @@
         </div>
     </form>
     <div class="card shadow-sm">
-        <table class="table">
-            <thead class="table">
-                <tr>
-                    <th>Nombre y Apellidos</th>
-                    <th>Email</th>
-                    <th>Clase</th>
-                    <th>Familia / Contactos</th>
-                    <th class="text-center">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var alumno in Model)
-                {
+        <div class="table-responsive border-0">
+            <table class="table align-middle">
+                <thead class="table">
                     <tr>
-                        <td><strong>@alumno.Nombre</strong></td>
-                        <td>@alumno.Email</td>
-                        <td>
-                            <span class="badge @(alumno.ClaseActual == "Sin asignar" ? "bg-warning text-dark" : "bg-success")">
-                                @alumno.ClaseActual
-                            </span>
-                        </td>
-                        <td>
-                            <small class="text-muted">@alumno.ContactoPrincipal</small>
-                            @if (alumno.NumContactos > 1)
-                            {
-                                <span class="badge bg-secondary">+@(alumno.NumContactos - 1)</span>
-                            }
-                        </td>
-                        <td class="text-center">
-                            <div class="btn-group">
-                                <a asp-action="Edit" asp-route-id="@alumno.Id" class="btn btn-warning btn-sm">Ficha</a>
-                                <a asp-action="AsignarClase" asp-route-id="@alumno.Id" class="btn btn-info btn-sm">Clase</a>
-                                <a asp-action="Delete" asp-route-id="@alumno.Id" class="btn btn-danger btn-sm">Baja</a>
-                            </div>
-                        </td>
+                        <th>Nombre y Apellidos</th>
+                        <th>Email</th>
+                        <th>Clase</th>
+                        <th>Familia / Contactos</th>
+                        <th class="text-center">Acciones</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var alumno in Model)
+                    {
+                        <tr>
+                            <td><strong>@alumno.Nombre</strong></td>
+                            <td>@alumno.Email</td>
+                            <td>
+                                <span class="badge @(alumno.ClaseActual == "Sin asignar" ? "bg-warning text-dark" : "bg-success")">
+                                    @alumno.ClaseActual
+                                </span>
+                            </td>
+                            <td>
+                                <small class="text-muted">@alumno.ContactoPrincipal</small>
+                                @if (alumno.NumContactos > 1)
+                                {
+                                    <span class="badge bg-secondary">+@(alumno.NumContactos - 1)</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <a asp-action="Edit" asp-route-id="@alumno.Id" class="btn btn-warning btn-sm">Ficha</a>
+                                    <a asp-action="AsignarClase" asp-route-id="@alumno.Id" class="btn btn-info btn-sm">Clase</a>
+                                    <a asp-action="Delete" asp-route-id="@alumno.Id" class="btn btn-danger btn-sm">Baja</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>

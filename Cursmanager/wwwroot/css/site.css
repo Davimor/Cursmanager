@@ -3,6 +3,24 @@
    ========================================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
 
+@media (max-width: 768px) {
+    /* Reducimos el padding de las celdas en móvil para ganar espacio */
+    .table td, .table th {
+        padding: 0.75rem 0.5rem !important;
+        font-size: 0.85rem;
+    }
+
+    /* Ocultamos columnas no críticas en móvil para limpiar la vista */
+    .hide-mobile {
+        display: none;
+    }
+
+    /* Ajustamos el título del dashboard */
+    h2 {
+        font-size: 1.5rem;
+    }
+}
+
 :root {
     /* Paleta Nord - Colores Base */
     --nord0: #2e3440; /* Gris oscuro */
@@ -49,6 +67,11 @@ body {
     font-weight: 600;
     letter-spacing: -0.5px;
     color: var(--nord0) !important;
+}
+
+footer {
+    position: static !important; /* Lo devolvemos al flujo normal */
+    margin-top: auto;
 }
 
 /* ==========================================================================

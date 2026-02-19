@@ -5,29 +5,32 @@
     <a asp-action="Create" class="btn btn-primary"> Nuevo Curso</a>
 </div>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Nombre</th>
-            <th>Estado</th>
-            <th class="text-center">Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
+<div class="table-responsive border-0">
+    <table class="table align-middle">
+        <thead>
             <tr>
-                <td>@item.Nombre</td>
-                <td>
-                    <span class="badge @(item.Activo ? "bg-success" : "bg-danger")">
-                        @(item.Activo ? "Activo" : "Cerrado")
-                    </span>
-                </td>
-                <td class="text-center">
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
-                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Borrar</a>
-                </td>
+                <th>Nombre</th>
+                <th>Estado</th>
+                <th class="text-center">Acciones</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Nombre</td>
+                    <td>
+                        <span class="badge @(item.Activo ? "bg-success" : "bg-danger")">
+                            @(item.Activo ? "Activo" : "Cerrado")
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
+                        <a asp-action="Detail" asp-route-id="@item.Id" class="btn btn-sm btn-info">Detalles</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Borrar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
