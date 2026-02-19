@@ -1,0 +1,30 @@
+﻿@model Cursmanager.Models.Contacto
+
+<h4>Editar contacto de @Model.Alumno.Nombre</h4>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="AlumnoId" />
+
+            <div class="mb-3">
+                <label asp-for="Relacion" class="form-label"></label>
+                <input asp-for="Relacion" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label"></label>
+                <input asp-for="Nombre" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Telefono" class="form-label"></label>
+                <input asp-for="Telefono" class="form-control" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Actualizar Familiar</button>
+            <a asp-controller="Alumnos" asp-action="Edit" asp-route-id="@Model.AlumnoId" class="btn btn-secondary">Volver</a>
+        </form>
+    </div>
+</div>

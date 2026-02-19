@@ -1,0 +1,88 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Cursmanager.Data;
+using Cursmanager.Models;
+using Microsoft.AspNetCore.Authorization;
+
+[Authorize]
+public class ClasesController : Controller
+{
+    private readonly ApplicationDbContext _context;
+    public ClasesController(ApplicationDbContext context) => _context = context;
+
+    public async Task<IActionResult> Index()
+    {
+        // Incluimos Curso y Aula para ver los nombres en la tabla
+        var clases = _context.Clases.Include(c => c.Curso).Include(c => c.Aula);
+        return View(await clases.ToListAsync());
+    }
+
+    public IActionResult Create()
+    {
+        ViewBag.CursoId = new SelectList(_context.Cursos, "Id", "Nombre");
+        ViewBag.AulaId = new SelectList(_context.Aulas, "Id", "Nombre");
+        // Buscamos usuarios que sean maestros para el desplegable
+        ViewBag.MaestroId = new SelectList(_context.Users, "Id", "NombreCompleto");
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(Clase clase)
+    {
+        if (ModelState.IsValid)
+        {
+            _context.Add(clase);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+        return View(clase);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var clase = await _context.Clases.FindAsync(id);
+        if (clase != null)
+        {
+            // En lugar de _context.Cursos.Remove(curso);
+            clase.IsDeleted = true;
+            clase.FechaEliminacion = DateTime.Now;
+
+            _context.Update(clase);
+            await _context.SaveChangesAsync();
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+        var clase = await _context.Clases.FindAsync(id);
+        if (clase == null) return NotFound();
+
+        ViewBag.CursoId = new SelectList(_context.Cursos.Where(c => !c.IsDeleted), "Id", "Nombre", clase.CursoId);
+        ViewBag.AulaId = new SelectList(_context.Aulas.Where(a => !a.IsDeleted), "Id", "Nombre", clase.AulaId);
+        ViewBag.MaestroId = new SelectList(_context.Users, "Id", "NombreCompleto", clase.TutorId);
+        return View(clase);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,CursoId,AulaId,MaestroId,IsDeleted")] Clase clase)
+    {
+        if (id != clase.Id) return NotFound();
+        if (ModelState.IsValid)
+        {
+            _context.Update(clase);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+        // Si falla, recargamos listas
+        ViewBag.CursoId = new SelectList(_context.Cursos, "Id", "Nombre", clase.CursoId);
+        ViewBag.AulaId = new SelectList(_context.Aulas, "Id", "Nombre", clase.AulaId);
+        return View(clase);
+    }
+}

@@ -1,0 +1,193 @@
+/* ==========================================================================
+   1. IMPORTACIÓN Y CONFIGURACIÓN BASE
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+    /* Paleta Nord - Colores Base */
+    --nord0: #2e3440; /* Gris oscuro */
+    --nord3: #4c566a; /* Gris azulado */
+    --nord10: #5e81ac; /* Azul profundo (Primary) */
+    --nord9: #81a1c1; /* Azul claro (Hover) */
+    /* Nueva Paleta Soft (Alertas y Estados) */
+    --soft-info-bg: #e5f0f4; /* Azul glaciar pálido */
+    --soft-info-text: #5b828f;
+    --soft-success-bg: #edf3e8; /* Verde musgo pálido */
+    --soft-success-text: #6b8456;
+    --soft-warning-bg: #fcf6e8; /* Arena pálida */
+    --soft-warning-text: #967d44;
+    --soft-danger-bg: #f8eeee; /* Rosa palo / Teja pálido */
+    --soft-danger-text: #9a5b61;
+    --soft-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    --border-radius: 12px;
+}
+
+* {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #fcfcfd;
+    color: var(--nord0);
+    line-height: 1.6;
+    font-size: 0.9rem; /* Letra refinada */
+}
+
+/* ==========================================================================
+   2. NAVEGACIÓN (Efecto Cristal / Glassmorphism)
+   ========================================================================== */
+.navbar {
+    background: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0,0,0,0.05) !important;
+    padding: 0.8rem 0;
+}
+
+.navbar-brand {
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: var(--nord0) !important;
+}
+
+/* ==========================================================================
+   3. COMPONENTES: TARJETAS Y TABLAS
+   ========================================================================== */
+.card {
+    border: none;
+    border-radius: var(--border-radius);
+    box-shadow: var(--soft-shadow);
+    background-color: #ffffff;
+    transition: transform 0.2s ease;
+}
+
+.table {
+    border-collapse: separate;
+    border-spacing: 0 8px;
+}
+
+    .table thead th {
+        border: none;
+        text-transform: uppercase;
+        font-size: 0.72rem;
+        letter-spacing: 1px;
+        color: #a0aec0;
+        padding-bottom: 15px;
+    }
+
+    .table tbody tr {
+        background-color: #ffffff;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        transition: all 0.2s;
+    }
+
+        .table tbody tr:hover {
+            background-color: #f8fafc;
+            transform: scale(1.002);
+        }
+
+    .table td {
+        border: none;
+        padding: 14px 18px;
+        vertical-align: middle;
+    }
+
+        .table td:first-child {
+            border-radius: 10px 0 0 10px;
+        }
+
+        .table td:last-child {
+            border-radius: 0 10px 10px 0;
+        }
+
+/* ==========================================================================
+   4. BOTONES Y FORMULARIOS
+   ========================================================================== */
+.btn {
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-weight: 500;
+    font-size: 0.85rem;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background-color: var(--nord10);
+    color: white;
+}
+
+    .btn-primary:hover {
+        background-color: var(--nord9);
+        transform: translateY(-1px);
+    }
+
+.form-control, .form-select {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 15px;
+    background-color: #f8fafc;
+    font-size: 0.9rem;
+}
+
+    .form-control:focus {
+        box-shadow: 0 0 0 3px rgba(94, 129, 172, 0.1);
+        border-color: var(--nord10);
+        background-color: #fff;
+    }
+
+/* ==========================================================================
+   5. EL NUEVO SISTEMA DE COLORES "SOFT" (Info, Warning, Error)
+   ========================================================================== */
+
+/* Sustitución de los colores chillones de Bootstrap */
+
+/* INFO - Azul Glaciar */
+.bg-info, .btn-info {
+    background-color: var(--soft-info-bg) !important;
+    color: var(--soft-info-text) !important;
+    border: 1px solid rgba(91, 130, 143, 0.1) !important;
+}
+
+/* SUCCESS - Verde Musgo */
+.bg-success, .btn-success {
+    background-color: var(--soft-success-bg) !important;
+    color: var(--soft-success-text) !important;
+}
+
+/* WARNING - Arena */
+.bg-warning, .btn-warning {
+    background-color: var(--soft-warning-bg) !important;
+    color: var(--soft-warning-text) !important;
+}
+
+/* DANGER - Rosa Palo / Tierra */
+.bg-danger, .btn-danger {
+    background-color: var(--soft-danger-bg) !important;
+    color: var(--soft-danger-text) !important;
+}
+
+/* Badges con estilo suave */
+.badge {
+    padding: 5px 10px;
+    font-weight: 500;
+    border-radius: 6px;
+    text-transform: lowercase;
+}
+
+/* Enlaces */
+a {
+    color: var(--nord10);
+    text-decoration: none;
+}
+
+    a:hover {
+        color: var(--nord9);
+        text-decoration: underline;
+    }
+
+.link-muted {
+    color: var(--nord3) !important;
+    font-size: 0.85rem;
+}

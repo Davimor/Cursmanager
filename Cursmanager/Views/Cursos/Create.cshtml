@@ -1,0 +1,19 @@
+﻿@model Cursmanager.Models.Curso
+
+<h1>Nuevo Curso Académico</h1>
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div class="form-group mb-3">
+                <label asp-for="Nombre" class="control-label"></label>
+                <input asp-for="Nombre" class="form-control" placeholder="Ej: 2025-2026" />
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="Activo" class="form-check-input" type="checkbox" checked />
+                <label asp-for="Activo" class="form-check-label">Curso Actual</label>
+            </div>
+            <button type="submit" class="btn btn-primary">Crear</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,183 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Cursmanager.Data;
+using Cursmanager.Models;
+using Microsoft.AspNetCore.Authorization;
+
+[Authorize]
+public class AlumnosController : Controller
+{
+    private readonly ApplicationDbContext _context;
+
+    public AlumnosController(ApplicationDbContext context) => _context = context;
+
+    public async Task<IActionResult> Index(string searchString)
+    {
+        // 1. Iniciamos la consulta base (solo los no borrados)
+        var alumnosQuery = _context.Alumnos.Where(a => !a.IsDeleted);
+
+        // 2. Si el usuario ha escrito algo, filtramos por Nombre, Ape1 o Ape2
+        if (!string.IsNullOrEmpty(searchString))
+        {
+            alumnosQuery = alumnosQuery.Where(s => s.Nombre.Contains(searchString)
+                                           || s.Ape1.Contains(searchString)
+                                           || s.Ape2.Contains(searchString));
+        }
+
+        // 3. Guardamos el filtro actual para que el input no se vacíe al recargar
+        ViewData["CurrentFilter"] = searchString;
+
+        // 4. Proyectamos al ViewModel (manteniendo tu lógica actual)
+        var alumnos = await alumnosQuery
+            .Select(a => new AlumnoDetalleViewModel
+            {
+                Id = a.Id,
+                Nombre = $"{a.Nombre} {a.Ape1} {a.Ape2}",
+                Email = a.Email,
+                ClaseActual = _context.AsignacionesAlumnos
+                    .Where(asig => asig.AlumnoId == a.Id)
+                    .Select(asig => asig.Clase.Nombre)
+                    .FirstOrDefault() ?? "Sin asignar",
+                NumContactos = _context.Contactos.Count(c => c.AlumnoId == a.Id),
+                ContactoPrincipal = _context.Contactos
+                    .Where(c => c.AlumnoId == a.Id)
+                    .Select(c => c.Relacion + ": " + c.Nombre)
+                    .FirstOrDefault() ?? "Sin contactos"
+            }).ToListAsync();
+
+        return View(alumnos);
+    }
+
+    // 2. CREAR: Con los nuevos campos de apellidos
+    public IActionResult Create() => View();
+
+ 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([Bind("Nombre,Ape1,Ape2,Email,FechaNacimiento")] Alumno alumno)
+    {
+        if (ModelState.IsValid)
+        {
+            _context.Add(alumno);
+            await _context.SaveChangesAsync();
+
+            // Al crearlo, lo mandamos a editarlo por si quiere añadir contactos de inmediato
+            return RedirectToAction(nameof(Edit), new { id = alumno.Id });
+        }
+        return View(alumno);
+    }
+
+    // 3. EDITAR: Cargando los datos correctos
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+
+        // Cargamos el alumno con sus contactos para que la vista los muestre
+        var alumno = await _context.Alumnos
+            .Include(a => a.Contactos)
+            .FirstOrDefaultAsync(m => m.Id == id && !m.IsDeleted);
+
+        if (alumno == null) return NotFound();
+
+        return View(alumno);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Ape1,Ape2,Email,FechaNacimiento,IsDeleted")] Alumno alumno)
+    {
+        if (id != alumno.Id) return NotFound();
+
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                _context.Update(alumno);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!_context.Alumnos.Any(e => e.Id == alumno.Id)) return NotFound();
+                else throw;
+            }
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Si el modelo no es válido, volvemos a cargar los contactos para no romper la vista
+        var alumnoConContactos = await _context.Alumnos
+            .Include(a => a.Contactos)
+            .FirstOrDefaultAsync(m => m.Id == id);
+
+        return View(alumnoConContactos);
+    }
+
+    // 4. ASIGNAR CLASE: Mantenemos la lógica de búsqueda por ID int
+    public async Task<IActionResult> AsignarClase(int id)
+    {
+        var alumno = await _context.Alumnos.FindAsync(id);
+        if (alumno == null || alumno.IsDeleted) return NotFound();
+
+        var asignacionActual = await _context.AsignacionesAlumnos
+            .FirstOrDefaultAsync(a => a.AlumnoId == id);
+
+        ViewBag.Clases = new SelectList(_context.Clases.Where(c => !c.IsDeleted), "Id", "Nombre", asignacionActual?.ClaseId);
+
+        return View(alumno);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AsignarClase(int alumnoId, int claseId)
+    {
+        var asignacionExistente = await _context.AsignacionesAlumnos
+            .FirstOrDefaultAsync(a => a.AlumnoId == alumnoId);
+
+        if (asignacionExistente != null)
+        {
+            asignacionExistente.ClaseId = claseId;
+            asignacionExistente.FechaInscripcion = DateTime.Now;
+            _context.Update(asignacionExistente);
+        }
+        else
+        {
+            _context.Add(new AsignacionAlumno
+            {
+                AlumnoId = alumnoId,
+                ClaseId = claseId,
+                FechaInscripcion = DateTime.Now
+            });
+        }
+
+        await _context.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    // 5. BORRADO LÓGICO
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var alumno = await _context.Alumnos.FindAsync(id);
+        if (alumno != null)
+        {
+            alumno.IsDeleted = true;
+            _context.Update(alumno);
+            await _context.SaveChangesAsync();
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var alumno = await _context.Alumnos
+            .Include(a => a.Contactos) // <--- Importante para cargar los familiares
+            .FirstOrDefaultAsync(m => m.Id == id);
+
+        if (alumno == null) return NotFound();
+
+        return View(alumno);
+    }
+}

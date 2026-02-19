@@ -1,0 +1,41 @@
+﻿@model Cursmanager.Models.UsuarioPersonalizado
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h3 class="fw-light mb-2">Editar Perfil</h3>
+                    <p class="text-muted small mb-4">ID de Usuario: @Model.Id</p>
+
+                    <form asp-action="Edit">
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="mb-3">
+                            <label class="form-label">Nombre Completo</label>
+                            <input asp-for="NombreCompleto" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input asp-for="Email" class="form-control" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Cambiar Rol</label>
+                            <select asp-for="Rol" class="form-select" asp-items="@(new SelectList(ViewBag.Roles))"></select>
+                            <div class="form-text mt-2 text-warning">
+                                <i class="bi bi-exclamation-triangle"></i> Cambiar el rol afectará a los permisos del usuario la próxima vez que inicie sesión.
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Actualizar Datos</button>
+                            <a asp-action="Index" class="btn btn-link link-muted">Volver al panel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

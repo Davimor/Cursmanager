@@ -1,0 +1,55 @@
+﻿@model Cursmanager.Models.Clase
+
+@{
+    ViewData["Title"] = "Editar Clase";
+}
+
+<h1>Editar Clase: @Model.Nombre</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            @* Campos ocultos para mantener el estado *@
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="IsDeleted" />
+
+            <div class="form-group mb-3">
+                <label asp-for="Nombre" class="control-label">Nombre de la Clase</label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Curso / Año Académico</label>
+                <select asp-for="CursoId" class="form-control" asp-items="ViewBag.CursoId"></select>
+                <span asp-validation-for="CursoId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Aula Física Asignada</label>
+                <select asp-for="AulaId" class="form-control" asp-items="ViewBag.AulaId"></select>
+                <span asp-validation-for="AulaId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Maestro Encargado</label>
+                <select asp-for="TutorId" class="form-control" asp-items="ViewBag.TutorId"></select>
+                <span asp-validation-for="TutorId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mt-4">
+                <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

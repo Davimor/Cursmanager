@@ -1,0 +1,51 @@
+﻿@model Cursmanager.Models.Contacto
+
+@{
+    ViewData["Title"] = "Añadir Familiar";
+}
+
+<div class="container mt-4">
+    <h4>Añadir contacto para: <span class="text-primary">@ViewBag.AlumnoNombre</span></h4>
+    <hr />
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Create">
+                <input type="hidden" asp-for="AlumnoId" value="@ViewBag.AlumnoId" />
+
+                <div class="mb-3">
+                    <label class="form-label">Parentesco / Relación</label>
+                    <select asp-for="Relacion" class="form-select">
+                        <option value="Padre">Padre</option>
+                        <option value="Madre">Madre</option>
+                        <option value="Tutor">Tutor/a Legal</option>
+                        <option value="Hermano">Hermano/a</option>
+                        <option value="Otros">Otros</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre Completo</label>
+                    <input asp-for="Nombre" class="form-control" placeholder="Nombre del familiar" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Teléfono</label>
+                    <input asp-for="Telefono" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Correo Electrónico</label>
+                    <input asp-for="Email" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Dirección (Si es distinta a la del alumno)</label>
+                    <textarea asp-for="Direccion" class="form-control" rows="2"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success">Guardar Familiar</button>
+                <a asp-controller="Alumnos" asp-action="Edit" asp-route-id="@ViewBag.AlumnoId" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>

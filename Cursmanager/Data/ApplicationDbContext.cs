@@ -1,0 +1,46 @@
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Cursmanager.Models; // Asegúrate que este sea el nombre de tu proyecto
+
+namespace Cursmanager.Data
+{
+    public class ApplicationDbContext : IdentityDbContext<UsuarioPersonalizado>
+    {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+            : base(options) { }
+
+        // Aquí le decimos a la DB que cree estas tablas
+        public DbSet<Alumno> Alumnos { get; set; }
+        public DbSet<Curso> Cursos { get; set; }
+        public DbSet<Aula> Aulas { get; set; }
+        public DbSet<Clase> Clases { get; set; }
+        public DbSet<AsignacionAlumno> AsignacionesAlumnos { get; set; }
+        public DbSet<Contacto> Contactos { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            // Evitar que el borrado de una Clase borre en cascada las Asignaciones
+            builder.Entity<AsignacionAlumno>()
+                .HasOne(a => a.Clase)
+                .WithMany(c => c.Asignaciones)
+                .HasForeignKey(a => a.ClaseId)
+                .OnDelete(DeleteBehavior.Restrict); // <--- Esto es la clave
+
+            // Evitar que el borrado de un Alumno borre en cascada las Asignaciones
+            builder.Entity<AsignacionAlumno>()
+                .HasOne(a => a.Alumno)
+                .WithMany()
+                .HasForeignKey(a => a.AlumnoId)
+                .OnDelete(DeleteBehavior.Restrict); // <--- Y esto también
+
+            builder.Entity<Contacto>()
+                .HasOne(c => c.Alumno)
+                .WithMany(a => a.Contactos)
+                .HasForeignKey(c => c.AlumnoId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
+
+    }
+}

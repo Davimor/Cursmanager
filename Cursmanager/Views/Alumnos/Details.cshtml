@@ -1,0 +1,26 @@
+﻿@model Cursmanager.Models.Alumno
+<h4>Familiares / Contactos</h4>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Relación</th>
+            <th>Nombre</th>
+            <th>Teléfono</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var contacto in Model.Contactos)
+        {
+            <tr>
+                <td>@contacto.Relacion</td>
+                <td>@contacto.Nombre</td>
+                <td>@contacto.Telefono</td>
+                <td>
+                    <a asp-controller="Contactos" asp-action="Edit" asp-route-id="@contacto.Id">Editar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<a asp-controller="Contactos" asp-action="Create" asp-route-alumnoId="@Model.Id" class="btn btn-sm btn-info">Añadir Contacto</a>

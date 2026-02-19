@@ -1,0 +1,35 @@
+﻿@model Cursmanager.Models.UsuarioPersonalizado
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h3 class="fw-light mb-4">Nuevo Usuario</h3>
+                    <form asp-action="Create">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre Completo</label>
+                            <input asp-for="NombreCompleto" class="form-control" placeholder="Ej. Juan Pérez" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Correo Electrónico</label>
+                            <input asp-for="Email" class="form-control" placeholder="nombre@escuela.com" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Contraseña Inicial</label>
+                            <input name="password" type="password" class="form-control" />
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Rol de Acceso</label>
+                            <select asp-for="Rol" class="form-select" asp-items="@(new SelectList(ViewBag.Roles))"></select>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Crear Cuenta</button>
+                            <a asp-action="Index" class="btn btn-link link-muted">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

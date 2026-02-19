@@ -1,0 +1,14 @@
+﻿namespace Cursmanager.Models
+{
+    public class Alumno
+    {
+        public int Id { get; set; }
+        public string Nombre { get; set; }
+        public string Ape1 { get; set; }
+        public string Ape2 { get; set; }
+        public string Email { get; set; }
+        public DateTime FechaNacimiento { get; set; }
+        public bool IsDeleted { get; set; } = false; // Para el borrado lógico
+        public virtual ICollection<Contacto>? Contactos { get; set; }
+    }
+}

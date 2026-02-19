@@ -1,0 +1,119 @@
+﻿@model Cursmanager.Models.Alumno
+
+@{
+    ViewData["Title"] = "Ficha del Alumno";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Ficha Académica: @Model.Nombre @Model.Ape1</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-person-badge"></i> Datos del Alumno</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="IsDeleted" />
+
+                        <div class="mb-3">
+                            <label asp-for="Nombre" class="form-label">Nombre</label>
+                            <input asp-for="Nombre" class="form-control" />
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Ape1" class="form-label">Primer Apellido</label>
+                                <input asp-for="Ape1" class="form-control" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Ape2" class="form-label">Segundo Apellido</label>
+                                <input asp-for="Ape2" class="form-control" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label">Email Personal</label>
+                            <input asp-for="Email" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="FechaNacimiento" class="form-label">Fecha de Nacimiento</label>
+                            <input asp-for="FechaNacimiento" class="form-control" type="date" />
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-save"></i> Guardar Cambios Alumno
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-people"></i> Contactos y Familiares</h5>
+                    <a asp-controller="Contactos" asp-action="Create" asp-route-alumnoId="@Model.Id" class="btn btn-sm btn-light">
+                        <i class="bi bi-plus-circle"></i> Añadir Familiar
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Relación</th>
+                                    <th>Nombre</th>
+                                    <th>Teléfono / Email</th>
+                                    <th class="text-end">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Contactos != null && Model.Contactos.Any())
+                                {
+                                    foreach (var c in Model.Contactos)
+                                    {
+                                        <tr>
+                                            <td><span class="badge bg-secondary">@c.Relacion</span></td>
+                                            <td><strong>@c.Nombre</strong></td>
+                                            <td>
+                                                <i class="bi bi-telephone"></i> @c.Telefono <br />
+                                                <small class="text-muted">@c.Email</small>
+                                            </td>
+                                            <td class="text-end">
+                                                <div class="btn-group">
+                                                    <a asp-controller="Contactos" asp-action="Edit" asp-route-id="@c.Id" class="btn btn-outline-warning btn-sm">Editar</a>
+        
+                                                    <form asp-controller="Contactos" asp-action="Delete" asp-route-id="@c.Id" method="post" 
+                                                          onsubmit="return confirm('¿Seguro que quieres eliminar a @c.Nombre?')" style="display:inline;">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm">Borrar</button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">
+                                            No hay contactos registrados para este alumno.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

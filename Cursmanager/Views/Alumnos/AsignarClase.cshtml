@@ -1,0 +1,31 @@
+﻿@model Cursmanager.Models.Alumno
+
+@{
+    ViewData["Title"] = "Asignar Clase";
+    string nombreCompleto = $"{Model.Nombre} {Model.Ape1} {Model.Ape2}".Trim();
+}
+
+<h1>
+    Asignar Clase a @nombreCompleto
+</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="AsignarClase">
+            <input type="hidden" name="alumnoId" value="@Model.Id" />
+
+            <div class="form-group mb-3">
+                <label class="control-label">Seleccionar Clase Nueva o Destino:</label>
+                <select name="claseId" class="form-control" asp-items="ViewBag.Clases">
+                    <option value="">-- Seleccione una clase --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-success">Confirmar Cambio</button>
+                <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+            </div>
+        </form>
+    </div>
+</div>
