@@ -11,5 +11,5 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       # Usa la IP real del servidor de BD externa
-      - ConnectionStrings__DefaultConnection=Server=Server=192.168.1.28;Database=CursmanagerDB;User Id=Cursmanager;password=curs1;MultipleActiveResultSets=true;TrustServerCertificate=True
+      - ConnectionStrings__DefaultConnection=Server=192.168.1.28;Database=CursmanagerDB;User Id=Cursmanager;password=curs1;MultipleActiveResultSets=true;TrustServerCertificate=True
     restart: always
