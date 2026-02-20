@@ -2,50 +2,90 @@
 
 <h2>@Model.Nombre</h2>
 <p>Estado: @(Model.Activo ? "Actual" : "Histórico")</p>
+<div class="mb-4 d-flex justify-content-between align-items-center">
+    <h4 class="text-primary m-0"><i class="bi bi-diagram-3 me-2"></i>Clases del Curso</h4>
+
+    <a asp-action="MatricularMasivo" asp-route-id="@Model.Id" class="btn btn-success shadow-sm">
+        <i class="bi bi-ui-checks me-2"></i> Matricular Alumnos en este Curso
+    </a>
+</div>
 
 <div class="row">
-    @foreach (var clase in Model.Clases)
+    @foreach (var grupoEtapa in Model.Clases.GroupBy(c => c.Etapa?.Nombre ?? "Sin Etapa Asignada"))
     {
-            <div class="col-md-6 mb-3">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-light d-flex justify-content-between">
-                        <strong>@clase.Nombre</strong>
-                        <span class="badge bg-secondary">@clase.Asignaciones.Count alumnos</span>
-                    </div>
-                    <div class="card-body">
-                        <p class="small text-muted">Maestro: @clase.Tutor?.NombreCompleto</p>
-                        <ul class="list-unstyled">
-                        @foreach (var asignacion in clase.Asignaciones.Take(5)) // Solo mostramos los 5 primeros
+        <div class="col-12 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light text-dark fw-bold">
+                    @grupoEtapa.Key
+                </div>
+                <div class="card-body bg-white">
+                    <div class="row">
+                        @foreach (var clase in grupoEtapa)
                         {
-                                    <li><i class="bi bi-person-check me-1"></i> @asignacion.Alumno.Nombre</li>
+                            <div class="col-md-4 col-sm-6 mb-3">
+                                <div class="p-3 border rounded border-start border-4 border-primary bg-light h-100">
+                                    <h6 class="fw-bold mb-1">@clase.Nombre</h6>
+                                    <p class="small text-muted mb-2">
+                                        <i class="bi bi-person-badge"></i> @(clase.Tutor?.NombreCompleto ?? "Sin catequista")
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-secondary rounded-pill">
+                                            @clase.Asignaciones.Count alumnos
+                                        </span>
+                                        <a asp-controller="Clases" asp-action="Details" asp-route-id="@clase.Id" class="btn btn-sm btn-outline-primary">
+                                            Ver lista
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
                         }
-                        </ul>
-                        <a asp-controller="Clases" asp-action="Detail" asp-route-id="@clase.Id" class="btn btn-sm btn-link">Ver lista completa...</a>
                     </div>
                 </div>
             </div>
+        </div>
     }
 </div>
 
-<div class="card border-warning mt-5 shadow-sm">
+<hr class="mt-5 mb-4" />
+
+<div class="card border-warning shadow-sm">
     <div class="card-header bg-warning text-dark font-weight-bold">
-        <i class="bi bi-person-exclamation me-2"></i> Alumnos sin clase asignada en este curso
+        <h5 class="mb-0"><i class="bi bi-person-exclamation me-2"></i> Alumnos matriculados pendientes de asignar a una clase</h5>
     </div>
-    <div class="card-body">
-        <ul class="list-group list-group-flush">
-            @foreach (var alumno in ViewBag.AlumnosSinClase)
-            {
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    @alumno.Nombre @alumno.Ape1 @alumno.Ape2
-                    <a asp-controller="Asignaciones" asp-action="Create" asp-route-alumnoId="@alumno.Id" asp-route-cursoId="@Model.Id" class="btn btn-sm btn-primary">
-                        Asignar a una clase
-                    </a>
-                </li>
-            }
-        </ul>
-        @if (!((List<Cursmanager.Models.Alumno>)ViewBag.AlumnosSinClase).Any())
+    <div class="card-body bg-light">
+        @if (ViewBag.MatriculasPendientes != null && ((IEnumerable<Cursmanager.Models.Matricula>)ViewBag.MatriculasPendientes).Any())
         {
-            <p class="text-center text-muted my-3">¡Todos los alumnos tienen clase! Buen trabajo.</p>
+            <div class="row">
+                @foreach (var matricula in ViewBag.MatriculasPendientes)
+                {
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 border rounded bg-white h-100 d-flex flex-column justify-content-between border-start border-warning border-4">
+                            <div>
+                                <h6 class="mb-1"><strong>@matricula.Alumno.Nombre</strong> @matricula.Alumno.Ape1</h6>
+                                <span class="badge bg-secondary mb-2">
+                                    <i class="bi bi-bookmark"></i> @(matricula.Etapa?.Nombre ?? "Sin Etapa")
+                                </span>
+                            </div>
+
+                            <div class="text-end mt-2">
+                                <a asp-controller="Asignaciones" asp-action="Create"
+                                   asp-route-alumnoId="@matricula.AlumnoId"
+                                   asp-route-cursoId="@Model.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-box-arrow-in-right"></i> Asignar Clase
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center text-muted my-4">
+                <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-2"></i>
+                ¡Todo al día! No hay alumnos pendientes de clase en este curso.
+            </div>
         }
     </div>
 </div>

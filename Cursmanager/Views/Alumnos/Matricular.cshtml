@@ -1,0 +1,77 @@
+﻿@model Cursmanager.Models.Matricula
+
+@{
+    ViewData["Title"] = "Matricular Alumno";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm border-0 border-top border-success border-4">
+                <div class="card-header bg-white py-3 d-flex align-items-center">
+                    <i class="bi bi-journal-plus text-success fs-4 me-2"></i>
+                    <h5 class="mb-0 text-dark fw-bold">Nueva Matrícula</h5>
+                </div>
+                <div class="card-body p-4 bg-light">
+                    <p class="text-muted mb-4">
+                        Estás a punto de matricular a <strong class="text-dark">@ViewBag.AlumnoNombre</strong>.
+                        Selecciona el curso pastoral correspondiente.
+                    </p>
+
+                    <form asp-action="Matricular">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <input type="hidden" asp-for="AlumnoId" />
+
+                        <div class="mb-3">
+                            <label asp-for="CursoId" class="form-label fw-semibold">Curso a matricular</label>
+                            <select asp-for="CursoId" class="form-select bg-white shadow-sm" asp-items="ViewBag.CursoId">
+                                <option value="">-- Elija un Curso --</option>
+                            </select>
+                            <span asp-validation-for="CursoId" class="text-danger small"></span>
+
+                            @if (ViewBag.CursoId != null && !((IEnumerable<SelectListItem>)ViewBag.CursoId).Any())
+                            {
+                                <div class="form-text text-warning mt-2 fw-semibold">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                    Este alumno ya está matriculado en todos los cursos disponibles.
+                                </div>
+                            }
+
+                           
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="EtapaId" class="form-label fw-semibold">Etapa Pastoral</label>
+                            <select asp-for="EtapaId" class="form-select bg-white shadow-sm" asp-items="ViewBag.EtapaId">
+                                <option value="">-- Elija la Etapa --</option>
+                            </select>
+                            <span asp-validation-for="EtapaId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="FechaMatricula" class="form-label fw-semibold">Fecha de Inscripción</label>
+                            <input asp-for="FechaMatricula" type="date" class="form-control bg-white shadow-sm" />
+                            <span asp-validation-for="FechaMatricula" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a asp-action="Details" asp-route-id="@Model.AlumnoId" class="btn btn-outline-secondary">
+                                Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success px-4 shadow-sm">
+                                <i class="bi bi-check2-circle me-1"></i> Confirmar Matrícula
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

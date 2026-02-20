@@ -14,10 +14,15 @@ public class AlumnosController : Controller
 
     public async Task<IActionResult> Index(string searchString)
     {
-        // 1. Iniciamos la consulta base (solo los no borrados)
+        // A. Buscamos el curso activo (el que tiene el check)
+        var cursoActivo = await _context.Cursos.FirstOrDefaultAsync(c => c.Activo);
+        int cursoActivoId = cursoActivo?.Id ?? 0;
+        ViewBag.NombreCursoActivo = cursoActivo?.Nombre ?? "Ninguno";
+
+        // 1. Consulta base
         var alumnosQuery = _context.Alumnos.Where(a => !a.IsDeleted);
 
-        // 2. Si el usuario ha escrito algo, filtramos por Nombre, Ape1 o Ape2
+        // 2. Filtro de búsqueda
         if (!string.IsNullOrEmpty(searchString))
         {
             alumnosQuery = alumnosQuery.Where(s => s.Nombre.Contains(searchString)
@@ -25,20 +30,31 @@ public class AlumnosController : Controller
                                            || s.Ape2.Contains(searchString));
         }
 
-        // 3. Guardamos el filtro actual para que el input no se vacíe al recargar
         ViewData["CurrentFilter"] = searchString;
 
-        // 4. Proyectamos al ViewModel (manteniendo tu lógica actual)
+        // 4. Proyectamos al ViewModel incluyendo la nueva lógica de matrícula
         var alumnos = await alumnosQuery
             .Select(a => new AlumnoDetalleViewModel
             {
                 Id = a.Id,
                 Nombre = $"{a.Nombre} {a.Ape1} {a.Ape2}",
                 Email = a.Email,
+
+                // --- NUEVO: ¿Está matriculado en el curso activo? ---
+                EstaMatriculado = _context.Matriculas
+                    .Any(m => m.AlumnoId == a.Id && m.CursoId == cursoActivoId),
+
+                // --- NUEVO: ¿En qué etapa? ---
+                EtapaNombre = _context.Matriculas
+                    .Where(m => m.AlumnoId == a.Id && m.CursoId == cursoActivoId)
+                    .Select(m => m.Etapa.Nombre)
+                    .FirstOrDefault() ?? "",
+
                 ClaseActual = _context.AsignacionesAlumnos
-                    .Where(asig => asig.AlumnoId == a.Id)
+                    .Where(asig => asig.AlumnoId == a.Id && asig.Clase.CursoId == cursoActivoId)
                     .Select(asig => asig.Clase.Nombre)
                     .FirstOrDefault() ?? "Sin asignar",
+
                 NumContactos = _context.Contactos.Count(c => c.AlumnoId == a.Id),
                 ContactoPrincipal = _context.Contactos
                     .Where(c => c.AlumnoId == a.Id)
@@ -76,6 +92,10 @@ public class AlumnosController : Controller
         // Cargamos el alumno con sus contactos para que la vista los muestre
         var alumno = await _context.Alumnos
             .Include(a => a.Contactos)
+            .Include(a => a.Matriculas)
+                .ThenInclude(m => m.Curso)
+            .Include(a => a.Asignaciones) // Para saber si ya tiene clase
+                .ThenInclude(asig => asig.Clase)
             .FirstOrDefaultAsync(m => m.Id == id && !m.IsDeleted);
 
         if (alumno == null) return NotFound();
@@ -179,5 +199,75 @@ public class AlumnosController : Controller
         if (alumno == null) return NotFound();
 
         return View(alumno);
+    }
+
+    // ==========================================
+    // 1. GET: Abre la pantallita para matricular
+    // ==========================================
+    public async Task<IActionResult> Matricular(int? id)
+    {
+        if (id == null) return NotFound();
+
+        // Buscamos al alumno y sus matrículas previas
+        var alumno = await _context.Alumnos
+            .Include(a => a.Matriculas)
+            .FirstOrDefaultAsync(m => m.Id == id);
+
+        if (alumno == null) return NotFound();
+
+        var idsCursosActuales = alumno.Matriculas.Select(m => m.CursoId).ToList();
+
+        // 3. Ahora la consulta SQL es facilísima para Entity Framework: 
+        // "Tráeme los cursos cuyo ID no esté en esta lista de números"
+        var cursosDisponibles = await _context.Cursos
+            .Where(c => !idsCursosActuales.Contains(c.Id))
+            .OrderByDescending(c => c.Nombre)
+            .ToListAsync();
+
+        ViewBag.CursoId = new SelectList(cursosDisponibles, "Id", "Nombre");
+        ViewBag.AlumnoNombre = $"{alumno.Nombre} {alumno.Ape1}";
+        ViewBag.EtapaId = new SelectList(_context.Etapas.OrderBy(e => e.Nombre), "Id", "Nombre");
+
+        // Preparamos la ficha vacía
+        var matricula = new Matricula
+        {
+            AlumnoId = alumno.Id,
+            FechaMatricula = DateTime.Now
+        };
+
+        return View(matricula);
+    }
+
+    // ==========================================
+    // 2. POST: Guarda la matrícula en la base de datos
+    // ==========================================
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Matricular(Matricula matricula)
+    {
+        matricula.Id = 0;
+        if (ModelState.IsValid)
+        {
+            // Por seguridad, comprobamos que no se haya matriculado dos veces sin querer
+            bool yaExiste = await _context.Matriculas
+                .AnyAsync(m => m.AlumnoId == matricula.AlumnoId && m.CursoId == matricula.CursoId);
+
+            if (!yaExiste)
+            {
+                _context.Add(matricula);
+                await _context.SaveChangesAsync();
+            }
+
+            // Si todo va bien, le devolvemos a su ficha
+            return RedirectToAction("Edit", "Alumnos", new { id = matricula.AlumnoId });
+        }
+
+        // Si hay algún error, recargamos la vista (necesitamos volver a cargar el ViewBag)
+        var alumno = await _context.Alumnos.FindAsync(matricula.AlumnoId);
+        ViewBag.AlumnoNombre = $"{alumno?.Nombre} {alumno?.Ape1}";
+        ViewBag.CursoId = new SelectList(_context.Cursos, "Id", "Nombre", matricula.CursoId);
+        ViewBag.EtapaId = new SelectList(_context.Etapas.OrderBy(e => e.Nombre), "Id", "Nombre", matricula.EtapaId);
+
+        return View(matricula);
     }
 }

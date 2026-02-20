@@ -87,15 +87,15 @@ public class CursosController : Controller
         return _context.Cursos.Any(e => e.Id == id && !e.IsDeleted);
     }
 
-    public async Task<IActionResult> Detail(int? id) // Normalmente es Details (en plural), asegúrate de que coincida con tu enlace
+    // Asegúrate de estar en CursosController.cs
+    public async Task<IActionResult> Detail(int? id) // Puede que lo llames Details (en plural)
     {
-        if (id == null)
-        {
-            return NotFound();
-        }
+        if (id == null) return NotFound();
 
-        // 1. Tu código actual: Trae el curso y todo su árbol de datos
+        // 1. CARGAMOS EL CURSO (y todo su árbol: Clases > Etapa, Tutor, Alumnos)
         var curso = await _context.Cursos
+            .Include(c => c.Clases)
+                .ThenInclude(cl => cl.Etapa) // Cargamos la etapa de las clases
             .Include(c => c.Clases)
                 .ThenInclude(cl => cl.Tutor)
             .Include(c => c.Clases)
@@ -103,23 +103,27 @@ public class CursosController : Controller
                     .ThenInclude(a => a.Alumno)
             .FirstOrDefaultAsync(m => m.Id == id);
 
-        if (curso == null)
-        {
-            return NotFound();
-        }
+        if (curso == null) return NotFound();
 
-        // --- AQUÍ EMPIEZA LO NUEVO ---
-
-        // 2. Buscamos alumnos que NO tengan ninguna asignación en clases de ESTE curso
-        // La lógica es: "Tráeme alumnos donde NINGUNA ( !Any ) de sus asignaciones apunte a este curso"
-        var alumnosSinClase = await _context.Alumnos
-            .Where(a => !a.Asignaciones.Any(asig => asig.Clase.CursoId == id))
+        // 2. ¿Quiénes YA TIENEN CLASE en este curso?
+        // Sacamos una lista solo con los IDs de los niños que ya están ubicados
+        var idsAsignados = await _context.AsignacionesAlumnos
+            .Where(a => a.Clase.CursoId == id)
+            .Select(a => a.AlumnoId)
             .ToListAsync();
 
-        // 3. Metemos esa lista en la "mochila" (ViewBag) para que la vista la vea
-        ViewBag.AlumnosSinClase = alumnosSinClase;
+        // 3. LA NUEVA MAGIA: Buscamos las MATRÍCULAS pendientes
+        // Buscamos a los matriculados en este curso, cuyo ID no esté en la lista de arriba
+        var matriculasPendientes = await _context.Matriculas
+            .Include(m => m.Alumno) // Traemos los datos del niño
+            .Include(m => m.Etapa)  // Traemos los datos de la etapa que eligió
+            .Where(m => m.CursoId == id && !idsAsignados.Contains(m.AlumnoId))
+            .OrderBy(m => m.Etapa.Nombre) // Los ordenamos por Etapa para que salgan agrupados
+            .ThenBy(m => m.Alumno.Nombre)
+            .ToListAsync();
 
-        // --- AQUÍ TERMINA LO NUEVO ---
+        // 4. Lo pasamos a la vista con el nuevo nombre
+        ViewBag.MatriculasPendientes = matriculasPendientes;
 
         return View(curso);
     }
@@ -142,4 +146,45 @@ public class CursosController : Controller
         // Volvemos a la página donde estábamos
         return Redirect(Request.Headers["Referer"].ToString());
     }
+
+    // GET: Cursos/MatricularMasivo/5
+    public async Task<IActionResult> MatricularMasivo(int id)
+    {
+        var curso = await _context.Cursos.FindAsync(id);
+        if (curso == null) return NotFound();
+
+        // Buscamos a los alumnos que TODAVÍA NO están matriculados en este curso
+        var alumnosNoMatriculados = await _context.Alumnos
+            .Where(a => !a.Matriculas.Any(m => m.CursoId == id))
+            .OrderBy(a => a.Nombre)
+            .ToListAsync();
+
+        ViewBag.CursoNombre = curso.Nombre;
+        ViewBag.CursoId = curso.Id;
+
+        return View(alumnosNoMatriculados);
+    }
+
+    // POST: Cursos/GuardarMatriculasMasivas
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GuardarMatriculasMasivas(int cursoId, List<int> alumnosSeleccionados)
+    {
+        if (alumnosSeleccionados != null && alumnosSeleccionados.Any())
+        {
+            var nuevasMatriculas = alumnosSeleccionados.Select(alumnoId => new Matricula
+            {
+                CursoId = cursoId,
+                AlumnoId = alumnoId,
+                FechaMatricula = DateTime.Now
+            }).ToList();
+
+            await _context.Matriculas.AddRangeAsync(nuevasMatriculas);
+            await _context.SaveChangesAsync();
+        }
+
+        // Volvemos a la pantalla de detalles del curso
+        return RedirectToAction(nameof(Detail), new { id = cursoId });
+    }
+
 }

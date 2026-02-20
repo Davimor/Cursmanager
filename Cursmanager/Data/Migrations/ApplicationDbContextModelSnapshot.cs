@@ -46,6 +46,12 @@ namespace Cursmanager.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("FechaComunion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaConfirmacion")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("FechaNacimiento")
                         .HasColumnType("datetime2");
 
@@ -136,6 +142,9 @@ namespace Cursmanager.Data.Migrations
                     b.Property<int>("CursoId")
                         .HasColumnType("int");
 
+                    b.Property<int>("EtapaId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("FechaEliminacion")
                         .HasColumnType("datetime2");
 
@@ -154,6 +163,8 @@ namespace Cursmanager.Data.Migrations
                     b.HasIndex("AulaId");
 
                     b.HasIndex("CursoId");
+
+                    b.HasIndex("EtapaId");
 
                     b.HasIndex("TutorId");
 
@@ -223,6 +234,58 @@ namespace Cursmanager.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Cursos");
+                });
+
+            modelBuilder.Entity("Cursmanager.Models.Etapa", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Etapas");
+                });
+
+            modelBuilder.Entity("Cursmanager.Models.Matricula", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AlumnoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CursoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EtapaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaMatricula")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlumnoId");
+
+                    b.HasIndex("CursoId");
+
+                    b.HasIndex("EtapaId");
+
+                    b.ToTable("Matriculas");
                 });
 
             modelBuilder.Entity("Cursmanager.Models.UsuarioPersonalizado", b =>
@@ -466,6 +529,12 @@ namespace Cursmanager.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Cursmanager.Models.Etapa", "Etapa")
+                        .WithMany("Clases")
+                        .HasForeignKey("EtapaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Cursmanager.Models.UsuarioPersonalizado", "Tutor")
                         .WithMany()
                         .HasForeignKey("TutorId");
@@ -473,6 +542,8 @@ namespace Cursmanager.Data.Migrations
                     b.Navigation("Aula");
 
                     b.Navigation("Curso");
+
+                    b.Navigation("Etapa");
 
                     b.Navigation("Tutor");
                 });
@@ -486,6 +557,33 @@ namespace Cursmanager.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Alumno");
+                });
+
+            modelBuilder.Entity("Cursmanager.Models.Matricula", b =>
+                {
+                    b.HasOne("Cursmanager.Models.Alumno", "Alumno")
+                        .WithMany("Matriculas")
+                        .HasForeignKey("AlumnoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cursmanager.Models.Curso", "Curso")
+                        .WithMany("Matriculas")
+                        .HasForeignKey("CursoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cursmanager.Models.Etapa", "Etapa")
+                        .WithMany()
+                        .HasForeignKey("EtapaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Alumno");
+
+                    b.Navigation("Curso");
+
+                    b.Navigation("Etapa");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -544,6 +642,8 @@ namespace Cursmanager.Data.Migrations
                     b.Navigation("Asignaciones");
 
                     b.Navigation("Contactos");
+
+                    b.Navigation("Matriculas");
                 });
 
             modelBuilder.Entity("Cursmanager.Models.Clase", b =>
@@ -552,6 +652,13 @@ namespace Cursmanager.Data.Migrations
                 });
 
             modelBuilder.Entity("Cursmanager.Models.Curso", b =>
+                {
+                    b.Navigation("Clases");
+
+                    b.Navigation("Matriculas");
+                });
+
+            modelBuilder.Entity("Cursmanager.Models.Etapa", b =>
                 {
                     b.Navigation("Clases");
                 });

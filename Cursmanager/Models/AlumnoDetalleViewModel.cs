@@ -9,5 +9,7 @@
         public int? ClaseId { get; set; }
         public int NumContactos { get; set; }
         public string ContactoPrincipal { get; set; }
+        public bool EstaMatriculado { get; set; }
+        public string EtapaNombre { get; set; }
     }
 }

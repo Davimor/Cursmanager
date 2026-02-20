@@ -1,0 +1,70 @@
+﻿@model IEnumerable<Cursmanager.Models.Alumno>
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-success text-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-ui-checks me-2"></i>Matriculación Masiva</h5>
+            <span class="badge bg-light text-success">@ViewBag.CursoNombre</span>
+        </div>
+
+        <div class="card-body p-4">
+            <p class="text-muted">Selecciona los alumnos que deseas inscribir en este curso escolar. Los alumnos que ya están matriculados no aparecen en esta lista.</p>
+
+            <form asp-action="GuardarMatriculasMasivas" method="post">
+                <input type="hidden" name="cursoId" value="@ViewBag.CursoId" />
+
+                <div class="table-responsive mb-4" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-hover table-sm">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th style="width: 50px;">
+                                    <input class="form-check-input" type="checkbox" id="checkAll">
+                                </th>
+                                <th>Nombre del Alumno</th>
+                                <th>Estado Sacramental</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var alumno in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <input class="form-check-input alumno-check" type="checkbox" name="alumnosSeleccionados" value="@alumno.Id">
+                                    </td>
+                                    <td>@alumno.Nombre @alumno.Ape1 @alumno.Ape2</td>
+                                    <td>
+                                        @if (alumno.HaHechoComunion)
+                                        {
+                                            <span class="badge bg-info">Comunión realizada</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            @if (!Model.Any())
+                            {
+                                <tr><td colspan="3" class="text-center text-muted py-3">No hay alumnos disponibles para matricular.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a asp-action="Detail" asp-route-id="@ViewBag.CursoId" class="btn btn-light border">Cancelar</a>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i> Guardar Matrículas</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Script simple para que el checkbox superior marque/desmarque todos
+        document.getElementById('checkAll').addEventListener('change', function() {
+            var checkboxes = document.querySelectorAll('.alumno-check');
+            for (var checkbox of checkboxes) {
+                checkbox.checked = this.checked;
+            }
+        });
+    </script>
+}

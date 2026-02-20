@@ -13,6 +13,15 @@ namespace Cursmanager.Models
         public string Observaciones { get; set; }
         public DateTime FechaNacimiento { get; set; }
         public bool IsDeleted { get; set; } = false; // Para el borrado lógico
+
+        public DateTime? FechaComunion { get; set; }
+        public DateTime? FechaConfirmacion { get; set; }
+
+        // Propiedades calculadas útiles
+        public bool HaHechoComunion => FechaComunion.HasValue;
+        public bool HaHechoConfirmacion => FechaConfirmacion.HasValue;
+
+        public List<Matricula> Matriculas { get; set; } = new List<Matricula>();
         public virtual ICollection<Contacto>? Contactos { get; set; }
         [InverseProperty("Alumno")]
         public List<AsignacionAlumno> Asignaciones { get; set; } = new List<AsignacionAlumno>();

@@ -39,6 +39,7 @@
                     <tr>
                         <th>Nombre y Apellidos</th>
                         <th>Email</th>
+                        <th>Etapa</th>
                         <th>Clase</th>
                         <th>Familia / Contactos</th>
                         <th class="text-center">Acciones</th>
@@ -50,6 +51,16 @@
                         <tr>
                             <td><strong>@alumno.Nombre</strong></td>
                             <td>@alumno.Email</td>
+                            <td>
+                                @if (alumno.EstaMatriculado)
+                                {
+                                    <span class="badge bg-success">@alumno.EtapaNombre</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-dark border">No Matriculado</span>
+                                }
+                            </td>
                             <td>
                                 <span class="badge @(alumno.ClaseActual == "Sin asignar" ? "bg-warning text-dark" : "bg-success")">
                                     @alumno.ClaseActual
@@ -65,7 +76,10 @@
                             <td class="text-center">
                                 <div class="btn-group">
                                     <a asp-action="Edit" asp-route-id="@alumno.Id" class="btn btn-warning btn-sm">Ficha</a>
-                                    <a asp-action="AsignarClase" asp-route-id="@alumno.Id" class="btn btn-info btn-sm">Clase</a>
+                                    <a asp-action="Matricular" asp-route-id="@alumno.Id" 
+   class="btn btn-sm btn-outline-success @(alumno.EstaMatriculado ? "disabled" : "")" >
+    Matricular
+</a>
                                     <a asp-action="Delete" asp-route-id="@alumno.Id" class="btn btn-danger btn-sm">Baja</a>
                                 </div>
                             </td>

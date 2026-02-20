@@ -5,88 +5,109 @@
 }
 
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-end mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-1">
-                    <li class="breadcrumb-item"><a asp-action="Index" class="link-muted">Alumnos</a></li>
-                    <li class="breadcrumb-item active text-nord0" aria-current="page">Edición de ficha</li>
+                    <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Alumnos</a></li>
+                    <li class="breadcrumb-item active text-muted" aria-current="page">Ficha del alumno</li>
                 </ol>
             </nav>
             <h2 class="fw-light m-0">@Model.Nombre @Model.Ape1 @Model.Ape2</h2>
         </div>
-        <a asp-action="Index" class="btn btn-link link-muted p-0 mb-1">
-            <i class="bi bi-arrow-left"></i> Volver al listado
-        </a>
+        <div class="d-flex gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary shadow-sm">
+                <i class="bi bi-arrow-left me-1"></i> Volver
+            </a>
+            <a asp-action="Matricular" asp-route-id="@Model.Id" class="btn btn-success shadow-sm">
+                <i class="bi bi-journal-plus me-1"></i> Matricular en Curso
+            </a>
+        </div>
     </div>
 
     <div class="row">
-        <div class="col-lg-5">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-soft-primary py-3">
-                    <h6 class="mb-0 text-primary fw-bold">
-                        <i class="bi bi-person-badge me-2"></i>Información Académica
-                    </h6>
-                </div>
-                <div class="card-body p-4">
-                    <form asp-action="Edit">
-                        <div asp-validation-summary="ModelOnly" class="alert bg-soft-danger small"></div>
-                        <input type="hidden" asp-for="Id" />
-                        <input type="hidden" asp-for="IsDeleted" />
+        <div class="col-lg-5 mb-4">
+            <form asp-action="Edit">
+                <div asp-validation-summary="ModelOnly" class="alert bg-soft-danger small"></div>
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="IsDeleted" />
 
+                <div class="card shadow-sm mb-4 border-0 border-top border-primary border-4">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="mb-0 text-primary fw-bold"><i class="bi bi-person-badge me-2"></i>Información Personal</h6>
+                    </div>
+                    <div class="card-body p-4 bg-light">
                         <div class="mb-3">
-                            <label asp-for="Nombre" class="form-label">Nombre</label>
-                            <input asp-for="Nombre" class="form-control" placeholder="Ej. Ana" />
+                            <label asp-for="Nombre" class="form-label fw-semibold">Nombre</label>
+                            <input asp-for="Nombre" class="form-control bg-white" placeholder="Ej. Ana" />
                         </div>
-
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label asp-for="Ape1" class="form-label">Primer Apellido</label>
-                                <input asp-for="Ape1" class="form-control" />
+                                <label asp-for="Ape1" class="form-label fw-semibold">Primer Apellido</label>
+                                <input asp-for="Ape1" class="form-control bg-white" />
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label asp-for="Ape2" class="form-label">Segundo Apellido</label>
-                                <input asp-for="Ape2" class="form-control" />
+                                <label asp-for="Ape2" class="form-label fw-semibold">Segundo Apellido</label>
+                                <input asp-for="Ape2" class="form-control bg-white" />
                             </div>
                         </div>
-
-                        <div class="mb-4">
-                            <label asp-for="FechaNacimiento" class="form-label">Fecha de Nacimiento</label>
-                            <input asp-for="FechaNacimiento" class="form-control" type="date" />
-                        </div>
-
                         <div class="mb-3">
-                            <label asp-for="Email" class="form-label">Email Institucional</label>
-                            <input asp-for="Email" class="form-control" placeholder="usuario@escuela.com" />
+                            <label asp-for="FechaNacimiento" class="form-label fw-semibold">Fecha de Nacimiento</label>
+                            <input asp-for="FechaNacimiento" class="form-control bg-white" type="date" />
                         </div>
-
                         <div class="mb-3">
-                            <label asp-for="Direccion" class="form-label">Dirección</label>
-                            <input asp-for="Direccion" class="form-control" placeholder="" />
+                            <label asp-for="Email" class="form-label fw-semibold">Email</label>
+                            <input asp-for="Email" class="form-control bg-white" placeholder="usuario@email.com" />
                         </div>
-
                         <div class="mb-3">
-                            <label asp-for="Observaciones" class="form-label">Observaciones</label>
-                            <textarea asp-for="Observaciones" class="form-control" placeholder="" ></textarea>
+                            <label asp-for="Direccion" class="form-label fw-semibold">Dirección</label>
+                            <input asp-for="Direccion" class="form-control bg-white" />
                         </div>
-
-                        <button type="submit" class="btn btn-primary w-100 shadow-sm py-2">
-                            <i class="bi bi-check2-circle me-1"></i> Actualizar Ficha
-                        </button>
-                    </form>
+                        <div class="mb-3">
+                            <label asp-for="Observaciones" class="form-label fw-semibold">Observaciones</label>
+                            <textarea asp-for="Observaciones" class="form-control bg-white" rows="2"></textarea>
+                        </div>
+                    </div>
                 </div>
-            </div>
+
+                <div class="card shadow-sm mb-4 border-0 border-top border-warning border-4">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="mb-0 text-warning text-dark fw-bold"><i class="bi bi-star-fill me-2"></i>Estado Sacramental</h6>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" asp-for="HaHechoComunion" id="chkComunion">
+                            <label class="form-check-label fw-semibold" asp-for="HaHechoComunion">¿Ha realizado la Comunión?</label>
+                        </div>
+                        <div class="form-group mb-4 ps-4 border-start border-2 border-warning" id="divFechaComunion" style="display: @(Model.HaHechoComunion ? "block" : "none")">
+                            <label asp-for="FechaComunion" class="control-label text-muted small">Fecha de Comunión</label>
+                            <input asp-for="FechaComunion" class="form-control form-control-sm" type="date" />
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" asp-for="HaHechoConfirmacion" id="chkConfirmacion">
+                            <label class="form-check-label fw-semibold" asp-for="HaHechoConfirmacion">¿Ha realizado la Confirmación?</label>
+                        </div>
+                        <div class="form-group ps-4 border-start border-2 border-warning" id="divFechaConfirmacion" style="display: @(Model.HaHechoConfirmacion ? "block" : "none")">
+                            <label asp-for="HaHechoConfirmacion" class="control-label text-muted small">Fecha de Confirmación</label>
+                            <input asp-for="HaHechoConfirmacion" class="form-control form-control-sm" type="date" />
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 shadow py-2 fw-bold text-uppercase tracking-wide">
+                    <i class="bi bi-check2-circle me-1"></i> Actualizar Ficha Completa
+                </button>
+            </form>
         </div>
 
         <div class="col-lg-7">
-            <div class="card shadow-sm">
+
+            <div class="card shadow-sm border-0 border-top border-info border-4">
                 <div class="card-header bg-soft-info py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0 text-info fw-bold">
-                        <i class="bi bi-people me-2"></i>Contactos y Familiares
-                    </h6>
-                    <a asp-controller="Contactos" asp-action="Create" asp-route-alumnoId="@Model.Id" 
-                       class="btn btn-primary btn-sm px-3 shadow-sm">
-                        <i class="bi bi-plus-lg"></i> Añadir
+                    <h6 class="mb-0 text-info fw-bold"><i class="bi bi-people me-2"></i>Familiares y Contactos</h6>
+                    <a asp-controller="Contactos" asp-action="Create" asp-route-alumnoId="@Model.Id" class="btn btn-sm btn-info text-white shadow-sm">
+                        <i class="bi bi-plus-lg me-1"></i> Añadir
                     </a>
                 </div>
                 <div class="card-body p-0">
@@ -95,7 +116,6 @@
                             <thead class="bg-light">
                                 <tr>
                                     <th class="ps-4">Relación</th>
-                                    <th>Nombre</th>
                                     <th>Contacto</th>
                                     <th class="text-end pe-4">Acciones</th>
                                 </tr>
@@ -107,33 +127,28 @@
                                     {
                                         <tr>
                                             <td class="ps-4">
-                                                @* Si no hay relación, ponemos un genérico para que el badge no salga vacío *@
-                                                <span class="badge bg-info">@(string.IsNullOrEmpty(c.Relacion) ? "Familiar" : c.Relacion)</span>
+                                                <span class="badge bg-secondary">@(string.IsNullOrEmpty(c.Relacion) ? "Familiar" : c.Relacion)</span>
                                             </td>
                                             <td>
-                                                <span class="fw-semibold">@c.Nombre</span>
-                                            </td>
-                                            <td>
-                                                <div class="d-flex flex-column">
-                                                    <small><i class="bi bi-telephone text-muted me-1"></i> @(string.IsNullOrEmpty(c.Telefono) ? "---" : c.Telefono)</small>
+                                                <div class="fw-semibold text-dark">@c.Nombre</div>
+                                                <div class="small text-muted">
+                                                    @if (!string.IsNullOrEmpty(c.Telefono))
+                                                    {
+                                                        <span><i class="bi bi-telephone me-1"></i>@c.Telefono<br /></span>
+                                                    }
                                                     @if (!string.IsNullOrEmpty(c.Email))
                                                     {
-                                                        <small class="text-muted"><i class="bi bi-envelope me-1"></i> @c.Email</small>
+                                                        <span><i class="bi bi-envelope me-1"></i>@c.Email</span>
                                                     }
                                                 </div>
                                             </td>
                                             <td class="text-end pe-4">
-                                                @* Botones más sencillos y limpios *@
                                                 <div class="d-flex justify-content-end gap-2">
-                                                    <a asp-controller="Contactos" asp-action="Edit" asp-route-id="@c.Id" 
-                                                        class="btn btn-sm btn-light text-warning shadow-none border" title="Editar">
+                                                    <a asp-controller="Contactos" asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-light border text-primary" title="Editar">
                                                         <i class="bi bi-pencil"></i>
                                                     </a>
-
-                                                    <form asp-controller="Contactos" asp-action="Delete" asp-route-id="@c.Id" method="post" 
-                                                            onsubmit="return confirm('¿Eliminar a @c.Nombre?')" class="d-inline">
-                                                        @Html.AntiForgeryToken()
-                                                        <button type="submit" class="btn btn-sm btn-light text-danger shadow-none border" title="Borrar">
+                                                    <form asp-controller="Contactos" asp-action="Delete" asp-route-id="@c.Id" method="post" onsubmit="return confirm('¿Eliminar contacto?')" class="d-inline">
+                                                        <button type="submit" class="btn btn-sm btn-light border text-danger" title="Borrar">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
                                                     </form>
@@ -142,11 +157,74 @@
                                         </tr>
                                     }
                                 }
+                                else
+                                {
+                                    <tr><td colspan="3" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-2"></i>No hay contactos registrados.</td></tr>
+                                }
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
+
+            <div class="card shadow-sm border-0 border-top border-success border-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0 text-success fw-bold"><i class="bi bi-clock-history me-2"></i>Historial Academico</h6>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @if (Model.Matriculas != null && Model.Matriculas.Any())
+                        {
+                            @foreach (var matricula in Model.Matriculas.OrderByDescending(m => m.Curso?.Nombre))
+                            {
+                                var asignacion = Model.Asignaciones?.FirstOrDefault(a => a.Clase?.CursoId == matricula.CursoId);
+
+                                <li class="list-group-item d-flex justify-content-between align-items-center p-3 hover-bg-light">
+                                    <div>
+                                        <h6 class="mb-1 fw-bold text-dark">@matricula.Curso?.Nombre</h6>
+                                        <small class="text-muted"><i class="bi bi-calendar-check me-1"></i> Inscrito: @matricula.FechaMatricula.ToString("dd/MM/yyyy")</small>
+                                    </div>
+                                    <div>
+                                        @if (asignacion != null)
+                                        {
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-2">
+                                                <i class="bi bi-check2-circle me-1"></i> Clase: @asignacion.Clase?.Nombre
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning bg-opacity-10 text-dark border border-warning rounded-pill px-3 py-2">
+                                                <i class="bi bi-hourglass-split me-1"></i> Sin clase asignada
+                                            </span>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="list-group-item p-4 text-center text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2 text-light"></i>
+                                Este alumno aún no tiene matrículas registradas.
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Lógica independiente para cada checkbox
+        document.getElementById('chkComunion').addEventListener('change', function() {
+            document.getElementById('divFechaComunion').style.display = this.checked ? 'block' : 'none';
+        });
+
+        document.getElementById('chkConfirmacion').addEventListener('change', function() {
+            document.getElementById('divFechaConfirmacion').style.display = this.checked ? 'block' : 'none';
+        });
+    </script>
+}

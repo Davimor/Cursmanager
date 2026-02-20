@@ -14,8 +14,10 @@ namespace Cursmanager.Data
         public DbSet<Curso> Cursos { get; set; }
         public DbSet<Aula> Aulas { get; set; }
         public DbSet<Clase> Clases { get; set; }
+        public DbSet<Etapa> Etapas { get; set; }
         public DbSet<AsignacionAlumno> AsignacionesAlumnos { get; set; }
         public DbSet<Contacto> Contactos { get; set; }
+        public DbSet<Matricula> Matriculas { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

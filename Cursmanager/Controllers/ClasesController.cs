@@ -20,7 +20,7 @@ public class ClasesController : Controller
     public async Task<IActionResult> Index()
     {
         // Incluimos Curso y Aula para ver los nombres en la tabla
-        var clases = _context.Clases.Include(c => c.Curso).Include(c => c.Aula);
+        var clases = _context.Clases.Include(c => c.Curso).Include(c => c.Aula).Include(c => c.Etapa);
         return View(await clases.ToListAsync());
     }
 
@@ -31,6 +31,7 @@ public class ClasesController : Controller
         ViewBag.AulaId = new SelectList(_context.Aulas, "Id", "Nombre");
         // Buscamos usuarios que sean maestros para el desplegable
         ViewBag.MaestroId = new SelectList(maestros, "Id", "NombreCompleto");
+        ViewBag.EtapaId = new SelectList(_context.Etapas, "Id", "Nombre");
         return View();
     }
 
@@ -75,12 +76,13 @@ public class ClasesController : Controller
         ViewBag.CursoId = new SelectList(_context.Cursos.Where(c => !c.IsDeleted), "Id", "Nombre", clase.CursoId);
         ViewBag.AulaId = new SelectList(_context.Aulas.Where(a => !a.IsDeleted), "Id", "Nombre", clase.AulaId);
         ViewBag.MaestroId = new SelectList(maestros, "Id", "NombreCompleto");
+        ViewBag.EtapaId = new SelectList(_context.Etapas, "Id", "Nombre",clase.EtapaId);
         return View(clase);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,CursoId,AulaId,TutorId,IsDeleted")] Clase clase)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,CursoId,AulaId,TutorId,IsDeleted,EtapaId")] Clase clase)
     {
         if (id != clase.Id) return NotFound();
         if (ModelState.IsValid)
@@ -92,6 +94,7 @@ public class ClasesController : Controller
         // Si falla, recargamos listas
         ViewBag.CursoId = new SelectList(_context.Cursos, "Id", "Nombre", clase.CursoId);
         ViewBag.AulaId = new SelectList(_context.Aulas, "Id", "Nombre", clase.AulaId);
+        ViewBag.EtapaId = new SelectList(_context.Etapas, "Id", "Nombre",clase.EtapaId);
         return View(clase);
     }
 
@@ -101,6 +104,7 @@ public class ClasesController : Controller
         var clase = await _context.Clases
                 .Include(c => c.Curso)
                 .Include(c => c.Tutor) // Carga el catequista
+                .Include(c => c.Etapa) // <--- Carga la etapa
                 .Include(c => c.Asignaciones) // Carga la lista de alumnos
                     .ThenInclude(a => a.Alumno) // Carga los datos de cada alumno
                 .FirstOrDefaultAsync(m => m.Id == id);

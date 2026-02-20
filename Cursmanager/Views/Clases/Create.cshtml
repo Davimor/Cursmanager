@@ -8,21 +8,31 @@
             <div class="form-group mb-3">
                 <label asp-for="Nombre" class="control-label">Nombre de la Clase (Ej: Matemáticas A)</label>
                 <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger"></span>
             </div>
 
             <div class="form-group mb-3">
                 <label class="control-label">Año Académico (Curso)</label>
                 <select asp-for="CursoId" class="form-control" asp-items="ViewBag.CursoId"></select>
+                <span asp-validation-for="CursoId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="EtapaId" class="control-label">Etapa Pastoral</label>
+                <select asp-for="EtapaId" class="form-select" asp-items="ViewBag.EtapaId"></select>
+                <span asp-validation-for="EtapaId" class="text-danger"></span>
             </div>
 
             <div class="form-group mb-3">
                 <label class="control-label">Aula Física</label>
                 <select asp-for="AulaId" class="form-control" asp-items="ViewBag.AulaId"></select>
+                <span asp-validation-for="AulaId" class="text-danger"></span>
             </div>
 
             <div class="form-group mb-3">
                 <label class="control-label">Maestro Asignado</label>
                 <select asp-for="TutorId" class="form-control" asp-items="ViewBag.MaestroId"></select>
+                <span asp-validation-for="TutorId" class="text-danger"></span>
             </div>
 
             <div class="form-group">

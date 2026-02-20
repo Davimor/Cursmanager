@@ -11,6 +11,7 @@ namespace Cursmanager.Models
         public bool IsDeleted { get; set; } = false;
         public DateTime? FechaEliminacion { get; set; }
 
+        public List<Matricula> Matriculas { get; set; } = new List<Matricula>();
         public List<Clase> Clases { get; set; } = new List<Clase>();
     }
 }
