@@ -117,4 +117,21 @@ public class ClasesController : Controller
 
         return View(clase);
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateFromCurso([Bind("Nombre,CursoId,EtapaId,TutorId")] Clase clase)
+    {
+        if (ModelState.IsValid)
+        {
+            _context.Add(clase);
+            await _context.SaveChangesAsync();
+
+            // Volvemos a la vista del curso para ver la clase recién creada
+            return RedirectToAction("Detail", "Cursos", new { id = clase.CursoId });
+        }
+
+        // Si algo falla, lo ideal es volver con un mensaje de error
+        return RedirectToAction("Detail", "Cursos", new { id = clase.CursoId });
+    }
 }

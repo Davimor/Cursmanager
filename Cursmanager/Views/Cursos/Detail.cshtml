@@ -1,13 +1,26 @@
 ﻿@model Cursmanager.Models.Curso
 
-<h2>@Model.Nombre</h2>
-<p>Estado: @(Model.Activo ? "Actual" : "Histórico")</p>
-<div class="mb-4 d-flex justify-content-between align-items-center">
-    <h4 class="text-primary m-0"><i class="bi bi-diagram-3 me-2"></i>Clases del Curso</h4>
+<div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-3">
+    <div>
+        <h2 class="fw-light mb-1">@Model.Nombre</h2>
+        <span class="badge @(Model.Activo ? "bg-success" : "bg-secondary")">
+            <i class="bi bi-calendar-event me-1"></i> @(Model.Activo ? "Curso Actual" : "Histórico")
+        </span>
+    </div>
 
-    <a asp-action="MatricularMasivo" asp-route-id="@Model.Id" class="btn btn-success shadow-sm">
-        <i class="bi bi-ui-checks me-2"></i> Matricular Alumnos en este Curso
-    </a>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#modalNuevaClase">
+            <i class="bi bi-plus-circle me-1"></i> Nueva Clase
+        </button>
+
+        <a asp-action="MatricularMasivo" asp-route-id="@Model.Id" class="btn btn-success shadow-sm">
+            <i class="bi bi-ui-checks me-2"></i> Matricular Alumnos
+        </a>
+    </div>
+</div>
+
+<div class="mb-4">
+    <h4 class="text-primary m-0"><i class="bi bi-diagram-3 me-2"></i>Clases del Curso</h4>
 </div>
 
 <div class="row">
@@ -87,5 +100,48 @@
                 ¡Todo al día! No hay alumnos pendientes de clase en este curso.
             </div>
         }
+    </div>
+</div>
+
+@* <button type="button" class="btn btn-primary shadow-sm mb-3" data-bs-toggle="modal" data-bs-target="#modalNuevaClase">
+    <i class="bi bi-plus-circle me-1"></i> Nueva Clase
+</button>
+ *@
+<div class="modal fade" id="modalNuevaClase" tabindex="-1" aria-labelledby="modalNuevaClaseLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalNuevaClaseLabel">Crear Nueva Clase</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-controller="Clases" asp-action="CreateFromCurso" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="CursoId" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nombre de la Clase</label>
+                        <input name="Nombre" class="form-control" placeholder="Ej. 1º Comunión A" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Etapa</label>
+                        <select name="EtapaId" class="form-select" asp-items="ViewBag.EtapasDisponibles" required>
+                            <option value="">-- Seleccione Etapa --</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tutor/Catequista</label>
+                        <select name="TutorId" class="form-select" asp-items="ViewBag.TutoresDisponibles">
+                            <option value="">-- Sin Tutor asignado --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Clase</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>

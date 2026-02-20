@@ -3,12 +3,18 @@ using Microsoft.EntityFrameworkCore;
 using Cursmanager.Data;
 using Cursmanager.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Identity;
 
 [Authorize]
 public class CursosController : Controller
 {
     private readonly ApplicationDbContext _context;
-    public CursosController(ApplicationDbContext context) => _context = context;
+    private readonly UserManager<UsuarioPersonalizado> _userManager;
+    public CursosController(ApplicationDbContext context, UserManager<UsuarioPersonalizado> userManager){
+        _context = context;
+        _userManager = userManager;
+    } 
 
     public async Task<IActionResult> Index() => View(await _context.Cursos.ToListAsync());
 
@@ -122,8 +128,12 @@ public class CursosController : Controller
             .ThenBy(m => m.Alumno.Nombre)
             .ToListAsync();
 
+        var maestros = await _userManager.GetUsersInRoleAsync("Maestro");
         // 4. Lo pasamos a la vista con el nuevo nombre
         ViewBag.MatriculasPendientes = matriculasPendientes;
+        // Añadimos estas dos líneas para alimentar el Modal
+        ViewBag.EtapasDisponibles = new SelectList(_context.Etapas.OrderBy(e => e.Nombre), "Id", "Nombre");
+        ViewBag.TutoresDisponibles = new SelectList(maestros, "Id", "NombreCompleto");
 
         return View(curso);
     }
