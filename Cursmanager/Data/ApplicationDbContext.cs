@@ -28,14 +28,14 @@ namespace Cursmanager.Data
                 .HasOne(a => a.Clase)
                 .WithMany(c => c.Asignaciones)
                 .HasForeignKey(a => a.ClaseId)
-                .OnDelete(DeleteBehavior.Restrict); // <--- Esto es la clave
+                .OnDelete(DeleteBehavior.Restrict); 
 
             // Evitar que el borrado de un Alumno borre en cascada las Asignaciones
             builder.Entity<AsignacionAlumno>()
                 .HasOne(a => a.Alumno)
-                .WithMany()
+                .WithMany(a => a.Asignaciones)
                 .HasForeignKey(a => a.AlumnoId)
-                .OnDelete(DeleteBehavior.Restrict); // <--- Y esto también
+                .OnDelete(DeleteBehavior.Cascade); 
 
             builder.Entity<Contacto>()
                 .HasOne(c => c.Alumno)

@@ -24,6 +24,6 @@ namespace Cursmanager.Models
         public List<Matricula> Matriculas { get; set; } = new List<Matricula>();
         public virtual ICollection<Contacto>? Contactos { get; set; }
         [InverseProperty("Alumno")]
-        public List<AsignacionAlumno> Asignaciones { get; set; } = new List<AsignacionAlumno>();
+        public virtual ICollection<AsignacionAlumno> Asignaciones { get; set; } =  new List<AsignacionAlumno>();
     }
 }

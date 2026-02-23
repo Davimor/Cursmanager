@@ -82,9 +82,6 @@ namespace Cursmanager.Data.Migrations
                     b.Property<int>("AlumnoId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("AlumnoId1")
-                        .HasColumnType("int");
-
                     b.Property<int>("ClaseId")
                         .HasColumnType("int");
 
@@ -94,8 +91,6 @@ namespace Cursmanager.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AlumnoId");
-
-                    b.HasIndex("AlumnoId1");
 
                     b.HasIndex("ClaseId");
 
@@ -497,14 +492,10 @@ namespace Cursmanager.Data.Migrations
             modelBuilder.Entity("Cursmanager.Models.AsignacionAlumno", b =>
                 {
                     b.HasOne("Cursmanager.Models.Alumno", "Alumno")
-                        .WithMany()
-                        .HasForeignKey("AlumnoId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Cursmanager.Models.Alumno", null)
                         .WithMany("Asignaciones")
-                        .HasForeignKey("AlumnoId1");
+                        .HasForeignKey("AlumnoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Cursmanager.Models.Clase", "Clase")
                         .WithMany("Asignaciones")

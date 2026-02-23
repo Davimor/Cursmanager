@@ -94,11 +94,15 @@ public class AlumnosController : Controller
             .Include(a => a.Contactos)
             .Include(a => a.Matriculas)
                 .ThenInclude(m => m.Curso)
-            .Include(a => a.Asignaciones) // Para saber si ya tiene clase
+            .Include(a => a.Matriculas)
+                .ThenInclude(m => m.Etapa)
+            .Include(a => a.Asignaciones)
                 .ThenInclude(asig => asig.Clase)
+                    .ThenInclude(c => c.Curso)
+            .AsSplitQuery() 
             .FirstOrDefaultAsync(m => m.Id == id && !m.IsDeleted);
 
-        if (alumno == null) return NotFound();
+        if (alumno == null) return NotFound(); 
 
         return View(alumno);
     }

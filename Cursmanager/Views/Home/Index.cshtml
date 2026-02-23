@@ -4,7 +4,7 @@
     ViewData["Title"] = "Panel de Control";
 }
 
-<div class="container mt-4">
+@* <div class="container mt-4">
     <div class="mb-5">
         <h2 class="fw-light text-nord0">Hola, @User.GetFullName()</h2>
         <p class="text-muted">Esto es lo que está pasando en la escuela hoy.</p>
@@ -103,6 +103,101 @@
                             </div>
                         </div>
                     }
+                </div>
+            </div>
+        </div>
+    </div>
+</div> *@
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-light">Dashboard Pastoral</h2>
+            <h5 class="text-primary"><i class="bi bi-calendar-check me-2"></i>Curso: @Model.NombreCursoActivo</h5>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 border-start border-4 border-info">
+                <div class="card-body">
+                    <h6 class="text-muted small text-uppercase fw-bold">Censo Global</h6>
+                    <h2 class="fw-bold">@Model.TotalAlumnosGlobal</h2>
+                    <p class="mb-0 small text-muted">Alumnos en el histórico</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 border-start border-4 border-success">
+                <div class="card-body">
+                    <h6 class="text-muted small text-uppercase fw-bold">Matrículas @DateTime.Now.Year</h6>
+                    <h2 class="fw-bold text-success">@Model.TotalMatriculadosCurso</h2>
+                    <p class="mb-0 small text-muted">Inscritos este año</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 border-start border-4 border-primary">
+                <div class="card-body">
+                    <h6 class="text-muted small text-uppercase fw-bold">Clases</h6>
+                    <h2 class="fw-bold text-primary">@Model.TotalClasesCurso</h2>
+                    <p class="mb-0 small text-muted">Grupos activos en el curso</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-person-plus me-2"></i>Últimos Alumnos Incorporados</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <tbody class="border-top-0">
+                                @foreach (var alumno in Model.UltimosAlumnos)
+                                {
+                                    <tr>
+                                        <td class="ps-3">
+                                            <div class="fw-bold">@alumno.Nombre @alumno.Ape1</div>
+                                            <small class="text-muted">ID: #@alumno.Id</small>
+                                        </td>
+                                        <td class="text-end pe-3">
+                                            <a asp-controller="Alumnos" asp-action="Edit" asp-route-id="@alumno.Id" class="btn btn-sm btn-light border">Ver ficha</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-graph-up-arrow me-2"></i>Estado de las Clases</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        @foreach (var clase in Model.ClasesDelCurso)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <div>
+                                    <div class="fw-bold">@clase.Nombre</div>
+                                    <small class="text-muted">@clase.Etapa?.Nombre</small>
+                                </div>
+                                <span class="badge bg-primary rounded-pill">@clase.Asignaciones?.Count alumnos</span>
+                            </div>
+                        }
+                        @if (!Model.ClasesDelCurso.Any())
+                        {
+                            <div class="p-4 text-center text-muted italic">No hay clases configuradas para este curso.</div>
+                        }
+                    </div>
                 </div>
             </div>
         </div>

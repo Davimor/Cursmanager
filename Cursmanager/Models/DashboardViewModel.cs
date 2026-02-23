@@ -2,10 +2,12 @@
 {
     public class DashboardViewModel
     {
-        public int TotalAlumnos { get; set; }
-        public int TotalClases { get; set; }
-        public int TotalAsignaciones { get; set; }
+        public int TotalAlumnosGlobal { get; set; } // Todos los de la base de datos
+        public int TotalMatriculadosCurso { get; set; } // Solo este año
+        public int TotalClasesCurso { get; set; }
+        public string NombreCursoActivo { get; set; }
+
         public List<Alumno> UltimosAlumnos { get; set; }
-        public List<Clase> ClasesPopulares { get; set; }
+        public List<Clase> ClasesDelCurso { get; set; }
     }
 }
