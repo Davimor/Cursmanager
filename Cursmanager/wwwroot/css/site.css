@@ -231,3 +231,30 @@ a {
     font-size: 0.85rem;
     line-height: 1;
 }
+
+/* --- SOBRESCRIBIR COLORES DE BORDES DE BOOTSTRAP --- */
+/* Azul suave (Sustituye al Primary original) */
+.border-primary {
+    border-color: #8faadc !important;
+}
+
+/* Verde suave (Sustituye al Success original) */
+.border-success {
+    border-color: #a9d18e !important;
+}
+
+/* Rojo/Salmón suave (Sustituye al Danger original) */
+.border-danger {
+    border-color: #f4b084 !important;
+}
+
+/* Te añado Warning e Info por si los usas en tu bucle rotatorio */
+/* Amarillo/Arena suave */
+.border-warning {
+    border-color: #ffe699 !important;
+}
+
+/* Turquesa/Celeste suave */
+.border-info {
+    border-color: #9dc3e6 !important;
+}

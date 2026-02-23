@@ -19,6 +19,8 @@ public class ClasesController : Controller
 
     public async Task<IActionResult> Index()
     {
+        //Ya no tiene sentido
+        return RedirectToAction("Index", "Cursos");
         // Incluimos Curso y Aula para ver los nombres en la tabla
         var clases = _context.Clases.Include(c => c.Curso).Include(c => c.Aula).Include(c => c.Etapa);
         return View(await clases.ToListAsync());
@@ -133,5 +135,35 @@ public class ClasesController : Controller
 
         // Si algo falla, lo ideal es volver con un mensaje de error
         return RedirectToAction("Detail", "Cursos", new { id = clase.CursoId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteFromCurso(int id)
+    {
+        // Buscamos la clase y cargamos sus alumnos asignados
+        var clase = await _context.Clases
+            .Include(c => c.Asignaciones)
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (clase == null)
+        {
+            return NotFound();
+        }
+
+        int cursoId = clase.CursoId; // Guardamos el ID del curso para saber a dónde volver
+
+        // Si la clase tiene alumnos, vaciamos sus pupitres primero
+        if (clase.Asignaciones.Any())
+        {
+            _context.AsignacionesAlumnos.RemoveRange(clase.Asignaciones);
+        }
+
+        // Ahora sí, borramos la clase
+        _context.Clases.Remove(clase);
+        await _context.SaveChangesAsync();
+
+        // Redirigimos de vuelta al detalle del curso
+        return RedirectToAction("Detail", "Cursos", new { id = cursoId });
     }
 }

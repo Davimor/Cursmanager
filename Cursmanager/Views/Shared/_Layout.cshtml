@@ -44,9 +44,9 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Cursos" asp-action="Index">Cursos</a>
                             </li>
-                            <li class="nav-item">
+@*                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Clases" asp-action="Index">Clases</a>
-                            </li>
+                            </li> *@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Aulas" asp-action="Index">Aulas</a>
                             </li>
@@ -62,7 +62,7 @@
                     </ul>
                     @if (SignInManager.IsSignedIn(User))
                     {
-                        @await Component.InvokeAsync("CursoSelector")
+                        //@await Component.InvokeAsync("CursoSelector")
                         <partial name="_LoginPartial" />
                     }
                 </div>
