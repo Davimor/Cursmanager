@@ -1,5 +1,6 @@
 using Cursmanager.Data;
 using Cursmanager.Models;
+using Cursmanager.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

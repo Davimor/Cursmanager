@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Cursmanager.Models;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Cursmanager.Models.ViewModels;
 
 [Authorize(Roles = "Admin, Parroco")] // Solo usuarios logueados
 public class UsuariosController : Controller

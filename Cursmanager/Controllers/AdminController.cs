@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Cursmanager.Data;
 using Cursmanager.Models;
+using Cursmanager.Models.ViewModels;
 
 namespace Cursmanager.Controllers
 {

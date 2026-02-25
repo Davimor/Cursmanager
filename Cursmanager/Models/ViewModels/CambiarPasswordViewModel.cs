@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Cursmanager.Models
+namespace Cursmanager.Models.ViewModels
 {
     public class CambiarPasswordViewModel
     {

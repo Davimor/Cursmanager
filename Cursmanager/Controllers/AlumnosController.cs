@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Cursmanager.Data;
 using Cursmanager.Models;
+using Cursmanager.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 
 [Authorize]

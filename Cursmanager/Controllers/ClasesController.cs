@@ -5,6 +5,7 @@ using Cursmanager.Data;
 using Cursmanager.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Cursmanager.Models.ViewModels;
 
 [Authorize]
 public class ClasesController : Controller

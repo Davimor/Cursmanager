@@ -1,4 +1,4 @@
-﻿namespace Cursmanager.Models
+﻿namespace Cursmanager.Models.ViewModels
 {
     public class PromocionClaseViewModel
     {
