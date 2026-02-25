@@ -48,7 +48,7 @@ namespace Cursmanager.Controllers
 
             if (cursoActivo == null)
             {
-                return View("SinCursoActivo"); // O una vista de aviso
+                return RedirectToAction("Index","Cursos"); // O una vista de aviso
             }
 
             int cursoId = cursoActivo?.Id ?? 0;

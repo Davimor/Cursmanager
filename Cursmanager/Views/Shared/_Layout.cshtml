@@ -3,15 +3,15 @@
 @inject SignInManager<UsuarioPersonalizado> SignInManager
 @inject UserManager<UsuarioPersonalizado> UserManager
 
-@{
+@* @{
     UsuarioPersonalizado user = await UserManager.GetUserAsync(User);
-}
+} *@
 
 <!DOCTYPE html>
 <html lang="en">
 @* <div class="alert alert-info small py-1">
     DEBUG:
-    Autenticado: @User.Identity.IsAuthenticated |
+    Autenticado: @User.Identity.IsAuthenticated | |
     Rol en DB: @(user?.Rol ?? "Nulo") |
     ¿Es Admin?: @User.IsInRole("Admin")
 </div> *@
@@ -50,7 +50,7 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Aulas" asp-action="Index">Aulas</a>
                             </li>
-                            @if (User.IsInRole("Admin"))
+                            @if (User.IsInRole("Admin") || User.IsInRole("Parroco"))
                             {
                                 <li class="nav-item">
                                     <a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Index">

@@ -6,9 +6,9 @@ using Cursmanager.Models;
 namespace Cursmanager.Data
 {
 
-    public class MyUserClaimsPrincipalFactory : UserClaimsPrincipalFactory<UsuarioPersonalizado, IdentityRole>
+    public class CustomClaimsPrincipalFactory : UserClaimsPrincipalFactory<UsuarioPersonalizado, IdentityRole>
     {
-        public MyUserClaimsPrincipalFactory(
+        public CustomClaimsPrincipalFactory(
             UserManager<UsuarioPersonalizado> userManager,
             RoleManager<IdentityRole> roleManager, // <--- Añadimos esto
             IOptions<IdentityOptions> optionsAccessor)

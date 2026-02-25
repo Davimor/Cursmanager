@@ -3,15 +3,18 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Cursmanager.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
-[Authorize(Roles = "Admin")] // Solo usuarios logueados
+[Authorize(Roles = "Admin, Parroco")] // Solo usuarios logueados
 public class UsuariosController : Controller
 {
     private readonly UserManager<UsuarioPersonalizado> _userManager;
+    private readonly RoleManager<IdentityRole> _roleManager;
 
-    public UsuariosController(UserManager<UsuarioPersonalizado> userManager)
+    public UsuariosController(UserManager<UsuarioPersonalizado> userManager, RoleManager<IdentityRole> roleManager)
     {
         _userManager = userManager;
+        _roleManager = roleManager;
     }
 
     // LISTADO DE USUARIOS
@@ -33,9 +36,10 @@ public class UsuariosController : Controller
 
     // GET: Usuarios/Create
     [Authorize(Roles = "Admin")]
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        ViewBag.Roles = new List<string> { "Admin", "Maestro", "Alumno" };
+        var rolesDb = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+        ViewBag.Roles = new SelectList(rolesDb);
         return View();
     }
 
@@ -65,7 +69,8 @@ public class UsuariosController : Controller
             }
             foreach (var error in result.Errors) ModelState.AddModelError("", error.Description);
         }
-        ViewBag.Roles = new List<string> { "Admin", "Maestro", "Alumno" };
+        var rolesDb = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+        ViewBag.Roles = new SelectList(rolesDb);
         return View(model);
     }
 
@@ -76,7 +81,8 @@ public class UsuariosController : Controller
         var user = await _userManager.FindByIdAsync(id);
         if (user == null) return NotFound();
 
-        ViewBag.Roles = new List<string> { "Admin", "Maestro", "Alumno" };
+        var rolesDb = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+        ViewBag.Roles = new SelectList(rolesDb);
         return View(user);
     }
 
@@ -110,7 +116,8 @@ public class UsuariosController : Controller
         var result = await _userManager.UpdateAsync(user);
         if (result.Succeeded) return RedirectToAction(nameof(Index));
 
-        ViewBag.Roles = new List<string> { "Admin", "Maestro", "Alumno" };
+        var rolesDb = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+        ViewBag.Roles = new SelectList(rolesDb);
         return View(model);
     }
 
