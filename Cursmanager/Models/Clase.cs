@@ -30,5 +30,7 @@ namespace Cursmanager.Models
         // Añade esto a Curso, Aula y Clase
         public bool IsDeleted { get; set; } = false;
         public DateTime? FechaEliminacion { get; set; }
+
+        public virtual ICollection<Sesion> Sesiones { get; set; } = new List<Sesion>();
     }
 }

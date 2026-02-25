@@ -18,6 +18,8 @@ namespace Cursmanager.Data
         public DbSet<AsignacionAlumno> AsignacionesAlumnos { get; set; }
         public DbSet<Contacto> Contactos { get; set; }
         public DbSet<Matricula> Matriculas { get; set; }
+        public DbSet<Sesion> Sesiones { get; set; }
+        public DbSet<Asistencia> Asistencias { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -42,6 +44,12 @@ namespace Cursmanager.Data
                 .WithMany(a => a.Contactos)
                 .HasForeignKey(c => c.AlumnoId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Asistencia>()
+                .HasOne(a => a.Alumno)
+                .WithMany(al => al.Asistencias)
+                .HasForeignKey(a => a.AlumnoId)
+                .OnDelete(DeleteBehavior.Restrict); // Evita borrar al alumno si borras la asistencia
         }
 
     }

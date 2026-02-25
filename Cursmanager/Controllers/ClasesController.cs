@@ -28,7 +28,7 @@ public class ClasesController : Controller
 
     public async Task<IActionResult> Create()
     {
-        var maestros = await _userManager.GetUsersInRoleAsync("Maestro");
+        var maestros = await _userManager.GetUsersInRoleAsync("Catequista");
         ViewBag.CursoId = new SelectList(_context.Cursos, "Id", "Nombre");
         ViewBag.AulaId = new SelectList(_context.Aulas, "Id", "Nombre");
         // Buscamos usuarios que sean maestros para el desplegable
@@ -73,7 +73,7 @@ public class ClasesController : Controller
         var clase = await _context.Clases.FindAsync(id);
         if (clase == null) return NotFound();
 
-        var maestros = await _userManager.GetUsersInRoleAsync("Maestro");
+        var maestros = await _userManager.GetUsersInRoleAsync("Catequista");
 
         ViewBag.CursoId = new SelectList(_context.Cursos.Where(c => !c.IsDeleted), "Id", "Nombre", clase.CursoId);
         ViewBag.AulaId = new SelectList(_context.Aulas.Where(a => !a.IsDeleted), "Id", "Nombre", clase.AulaId);
@@ -165,5 +165,67 @@ public class ClasesController : Controller
 
         // Redirigimos de vuelta al detalle del curso
         return RedirectToAction("Detail", "Cursos", new { id = cursoId });
+    }
+
+    // GET: Muestra la pantalla para elegir a quién pasamos de curso
+    public async Task<IActionResult> Promocionar(int id)
+    {
+        var clase = await _context.Clases
+            .Include(c => c.Asignaciones)
+                .ThenInclude(a => a.Alumno)
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (clase == null) return NotFound();
+
+        var model = new PromocionClaseViewModel
+        {
+            ClaseOrigenId = clase.Id,
+            NombreClaseOrigen = clase.Nombre,
+            // Llenamos la lista de alumnos
+            Alumnos = clase.Asignaciones.Select(a => new AlumnoPromocionItem
+            {
+                AlumnoId = a.AlumnoId,
+                NombreCompleto = $"{a.Alumno.Nombre} {a.Alumno.Ape1} {a.Alumno.Ape2}"
+            }).OrderBy(a => a.NombreCompleto).ToList()
+        };
+
+        // Cargamos los desplegables (solo cursos activos o futuros, y todas las etapas)
+        ViewBag.CursosDisponibles = new SelectList(_context.Cursos.OrderByDescending(c => c.Id), "Id", "Nombre");
+        ViewBag.EtapasDisponibles = new SelectList(_context.Etapas.OrderBy(e => e.Nombre), "Id", "Nombre");
+
+        return View(model);
+    }
+
+    // POST: Recibe el formulario y crea las matrículas
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Promocionar(PromocionClaseViewModel model)
+    {
+        // Filtramos solo los que el usuario ha dejado con el check marcado
+        var alumnosSeleccionados = model.Alumnos.Where(a => a.Seleccionado).ToList();
+
+        foreach (var item in alumnosSeleccionados)
+        {
+            // TRUCO DE SEGURIDAD: Comprobamos que el alumno no esté ya matriculado en ese curso para evitar duplicados
+            bool yaMatriculado = await _context.Matriculas
+                .AnyAsync(m => m.AlumnoId == item.AlumnoId && m.CursoId == model.CursoDestinoId);
+
+            if (!yaMatriculado)
+            {
+                var nuevaMatricula = new Matricula
+                {
+                    AlumnoId = item.AlumnoId,
+                    CursoId = model.CursoDestinoId,
+                    EtapaId = model.EtapaDestinoId,
+                    FechaMatricula = DateTime.Now
+                };
+                _context.Matriculas.Add(nuevaMatricula);
+            }
+        }
+
+        await _context.SaveChangesAsync();
+
+        // Volvemos al curso destino para que el usuario vea a los niños listos para asignar a una nueva clase
+        return RedirectToAction("Detail", "Cursos", new { id = model.CursoDestinoId });
     }
 }

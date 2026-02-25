@@ -13,7 +13,7 @@ public static class DbSeeder
         var roleManager = service.GetRequiredService<RoleManager<IdentityRole>>();
 
         // 1. Crear Roles si no existen
-        string[] roles = { "Admin", "Maestro", "Alumno" };
+        string[] roles = { "Admin", "Catequista", "Parroco", "Alumno" };
         foreach (var role in roles)
         {
             if (!await roleManager.RoleExistsAsync(role))
@@ -48,24 +48,17 @@ public static class DbSeeder
         // 2. Creamos las etapas base
         var etapas = new List<Etapa>
         {
-            //new Etapa { Nombre = "Despertar", Color = "#ffc107" },
-            new Etapa { Nombre = "Comunión", Color = "#0d6efd" },
-            //new Etapa { Nombre = "Post-Comunión", Color = "#6610f2" },
-            new Etapa { Nombre = "Confirmación", Color = "#198754" }
+            // BLOQUE COMUNIÓN (Escala de Azules)
+            new Etapa { Nombre = "1º Comunión", Color = "#6ea8fe" }, // Azul claro
+            new Etapa { Nombre = "2º Comunión", Color = "#0d6efd" }, // Azul base (Primary)
+            new Etapa { Nombre = "3º Comunión", Color = "#0a58ca" }, // Azul oscuro
+
+            // BLOQUE CONFIRMACIÓN (Escala de Verdes)
+            new Etapa { Nombre = "1º Confirmación", Color = "#20c997" }, // Verde turquesa
+            new Etapa { Nombre = "2º Confirmación", Color = "#198754" }  // Verde base (Success)
         };
 
         await context.Etapas.AddRangeAsync(etapas);
-        await context.SaveChangesAsync();
-
-        // 3. OPCIONAL: Asignar las clases que quedaron "huérfanas" a la etapa Comunión
-        var etapaComunion = await context.Etapas.FirstAsync(e => e.Nombre == "Comunión");
-        var clasesSinEtapa = await context.Clases.Where(c => c.EtapaId == null).ToListAsync();
-
-        foreach (var clase in clasesSinEtapa)
-        {
-            clase.EtapaId = etapaComunion.Id;
-        }
-
         await context.SaveChangesAsync();
     }
 }

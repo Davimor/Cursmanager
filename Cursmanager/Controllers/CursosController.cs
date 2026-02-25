@@ -128,7 +128,7 @@ public class CursosController : Controller
             .ThenBy(m => m.Alumno.Nombre)
             .ToListAsync();
 
-        var maestros = await _userManager.GetUsersInRoleAsync("Maestro");
+        var maestros = await _userManager.GetUsersInRoleAsync("Catequista");
         // 4. Lo pasamos a la vista con el nuevo nombre
         ViewBag.MatriculasPendientes = matriculasPendientes;
         // Añadimos estas dos líneas para alimentar el Modal
