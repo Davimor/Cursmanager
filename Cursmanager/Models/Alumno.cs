@@ -9,8 +9,8 @@ namespace Cursmanager.Models
         public string Ape1 { get; set; }
         public string Ape2 { get; set; }
         public string Email { get; set; }
-        public string Direccion { get; set; }
-        public string Observaciones { get; set; }
+        public string? Direccion { get; set; }
+        public string? Observaciones { get; set; }
         public DateTime FechaNacimiento { get; set; }
         public bool IsDeleted { get; set; } = false; // Para el borrado lógico
 

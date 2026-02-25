@@ -22,27 +22,6 @@ namespace Cursmanager.Controllers
         [Authorize]
         public async Task<IActionResult> Index()
         {
-            //var model = new DashboardViewModel
-            //{
-            //    TotalAlumnos = await _context.Alumnos.CountAsync(a => !a.IsDeleted),
-            //    TotalClases = await _context.Clases.CountAsync(),
-            //    TotalAsignaciones = await _context.AsignacionesAlumnos.CountAsync(),
-
-            //    UltimosAlumnos = await _context.Alumnos
-            //        .Where(a => !a.IsDeleted)
-            //        .OrderByDescending(a => a.Id)
-            //        .Take(5)
-            //    .ToListAsync(),
-
-            //    ClasesPopulares = await _context.Clases
-            //        .Include(c => c.Asignaciones)
-            //        .OrderByDescending(c => c.Asignaciones.Count)
-            //        .Take(5)
-            //        .ToListAsync()
-            //};
-
-            //return View(model);
-
             // 1. Buscamos el curso activo
             var cursoActivo = await _context.Cursos.FirstOrDefaultAsync(c => c.Activo);
 

@@ -4,111 +4,6 @@
     ViewData["Title"] = "Panel de Control";
 }
 
-@* <div class="container mt-4">
-    <div class="mb-5">
-        <h2 class="fw-light text-nord0">Hola, @User.GetFullName()</h2>
-        <p class="text-muted">Esto es lo que está pasando en la escuela hoy.</p>
-    </div>
-
-    <div class="row g-4 mb-5">
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 bg-soft-primary p-3">
-                <div class="d-flex align-items-center">
-                    <div class="rounded-circle bg-white p-3 me-3">
-                        <i class="bi bi-people text-primary fs-4"></i>
-                    </div>
-                    <div>
-                        <h6 class="text-primary mb-0 fw-bold">Alumnos</h6>
-                        <h3 class="mb-0 fw-light">@Model.TotalAlumnos</h3>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 bg-soft-success p-3">
-                <div class="d-flex align-items-center">
-                    <div class="rounded-circle bg-white p-3 me-3">
-                        <i class="bi bi-door-open text-success fs-4"></i>
-                    </div>
-                    <div>
-                        <h6 class="text-success mb-0 fw-bold">Clases Activas</h6>
-                        <h3 class="mb-0 fw-light">@Model.TotalClases</h3>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 bg-soft-info p-3">
-                <div class="d-flex align-items-center">
-                    <div class="rounded-circle bg-white p-3 me-3">
-                        <i class="bi bi-journal-check text-info fs-4"></i>
-                    </div>
-                    <div>
-                        <h6 class="text-info mb-0 fw-bold">Inscripciones</h6>
-                        <h3 class="mb-0 fw-light">@Model.TotalAsignaciones</h3>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row g-4">
-        <div class="col-lg-7">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0 fw-bold text-nord0">Altas Recientes</h6>
-                    <a asp-controller="Alumnos" asp-action="Index" class="btn btn-link btn-sm link-muted">Ver todos</a>
-                </div>
-                <div class="card-body p-0">
-                    <table class="table table-hover align-middle mb-0">
-                        <tbody class="border-top-0">
-                            @foreach (var alumno in Model.UltimosAlumnos)
-                            {
-                                <tr>
-                                    <td class="ps-4">
-                                        <div class="fw-semibold">@alumno.Nombre @alumno.Ape1</div>
-                                        <small class="text-muted">@alumno.Email</small>
-                                    </td>
-                                    <td class="text-end pe-4">
-                                        <a asp-controller="Alumnos" asp-action="Edit" asp-route-id="@alumno.Id" class="btn btn-link btn-sm">
-                                            Ficha <i class="bi bi-chevron-right"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-5">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white border-0 py-3">
-                    <h6 class="mb-0 fw-bold text-nord0">Ocupación de Clases</h6>
-                </div>
-                <div class="card-body">
-                    @foreach (var clase in Model.ClasesPopulares)
-                    {
-                        <div class="mb-4">
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="small fw-semibold">@clase.Nombre</span>
-                                <span class="small text-muted">@clase.Asignaciones.Count alumnos</span>
-                            </div>
-                            <div class="progress" style="height: 6px;">
-                                <div class="progress-bar bg-primary" role="progressbar"
-                                     style="width: @(clase.Asignaciones.Count * 5)%"></div>
-                            </div>
-                        </div>
-                    }
-                </div>
-            </div>
-        </div>
-    </div>
-</div> *@
-
 <div class="container mt-4">
     <div class="row mb-4">
         <div class="col-12">
@@ -130,7 +25,7 @@
         <div class="col-md-4">
             <div class="card shadow-sm border-0 border-start border-4 border-success">
                 <div class="card-body">
-                    <h6 class="text-muted small text-uppercase fw-bold">Matrículas @DateTime.Now.Year</h6>
+                    <h6 class="text-muted small text-uppercase fw-bold">Matrículas @Model.NombreCursoActivo</h6>
                     <h2 class="fw-bold text-success">@Model.TotalMatriculadosCurso</h2>
                     <p class="mb-0 small text-muted">Inscritos este año</p>
                 </div>

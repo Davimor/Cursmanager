@@ -1,13 +1,49 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Cursmanager.Models; // Asegúrate que este sea el nombre de tu proyecto
+using Cursmanager.Models;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 
 namespace Cursmanager.Data
 {
     public class ApplicationDbContext : IdentityDbContext<UsuarioPersonalizado>
     {
-        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-            : base(options) { }
+        private readonly IHttpContextAccessor _httpContextAccessor;
+
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options,
+            IHttpContextAccessor httpContextAccessor): base(options) {
+            _httpContextAccessor = httpContextAccessor;
+        }
+
+        private string CurrentUserId
+        {
+            get
+            {
+                var user = _httpContextAccessor.HttpContext?.User;
+                if (user != null && user.Identity != null && user.Identity.IsAuthenticated)
+                {
+                    return user.FindFirstValue(ClaimTypes.NameIdentifier);
+                }
+                return null;
+            }
+        }
+
+        private bool PuedeVerTodo
+        {
+            get
+            {
+                var user = _httpContextAccessor.HttpContext?.User;
+                if (user != null && user.Identity != null && user.Identity.IsAuthenticated)
+                {
+                    return user.IsInRole("Admin") || user.IsInRole("Parroco");
+                }
+
+                // Si el HttpContext es nulo (ej: estás corriendo un Update-Database en consola), permitimos todo
+                // Si hay contexto pero no está logueado (ej: pantalla de Login), por seguridad devolvemos false
+                return _httpContextAccessor.HttpContext == null;
+            }
+        }
+
 
         // Aquí le decimos a la DB que cree estas tablas
         public DbSet<Alumno> Alumnos { get; set; }
@@ -24,6 +60,18 @@ namespace Cursmanager.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            // 1. FILTRO GLOBAL PARA CLASES
+            builder.Entity<Clase>()
+                .HasQueryFilter(c => !c.IsDeleted && (PuedeVerTodo || c.TutorId == CurrentUserId));
+
+            // 2. FILTRO GLOBAL PARA ALUMNOS
+            builder.Entity<Alumno>()
+                .HasQueryFilter(a => !a.IsDeleted && (PuedeVerTodo || a.Asignaciones.Any(asig => asig.Clase.TutorId == CurrentUserId)));
+
+            // 3. FILTRO GLOBAL PARA MATRÍCULAS
+            builder.Entity<Matricula>()
+                .HasQueryFilter(m => PuedeVerTodo || m.Alumno.Asignaciones.Any(asig => asig.Clase.TutorId == CurrentUserId));
 
             // Evitar que el borrado de una Clase borre en cascada las Asignaciones
             builder.Entity<AsignacionAlumno>()

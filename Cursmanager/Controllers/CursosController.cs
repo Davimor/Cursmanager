@@ -107,6 +107,7 @@ public class CursosController : Controller
             .Include(c => c.Clases)
                 .ThenInclude(cl => cl.Asignaciones)
                     .ThenInclude(a => a.Alumno)
+            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.Id == id);
 
         if (curso == null) return NotFound();

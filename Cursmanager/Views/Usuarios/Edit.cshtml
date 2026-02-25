@@ -23,7 +23,7 @@
 
                         <div class="mb-4">
                             <label class="form-label">Cambiar Rol</label>
-                            <select asp-for="Rol" class="form-select" asp-items="@(new SelectList(ViewBag.Roles))"></select>
+                            <select asp-for="Rol" class="form-select" asp-items=ViewBag.Roles></select>
                             <div class="form-text mt-2 text-warning">
                                 <i class="bi bi-exclamation-triangle"></i> Cambiar el rol afectará a los permisos del usuario la próxima vez que inicie sesión.
                             </div>
