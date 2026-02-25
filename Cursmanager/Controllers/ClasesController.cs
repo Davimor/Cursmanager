@@ -20,10 +20,16 @@ public class ClasesController : Controller
 
     public async Task<IActionResult> Index()
     {
-        //Ya no tiene sentido
-        return RedirectToAction("Index", "Cursos");
+       
         // Incluimos Curso y Aula para ver los nombres en la tabla
-        var clases = _context.Clases.Include(c => c.Curso).Include(c => c.Aula).Include(c => c.Etapa);
+        var clases = _context.Clases
+            .Include(c => c.Curso)
+            .Include(c => c.Aula)
+            .Include(c => c.Etapa)
+            .Include(c => c.Tutor)
+            .Include(c => c.Sesiones)
+            .Where(c => c.Curso.Activo == true);
+
         return View(await clases.ToListAsync());
     }
 

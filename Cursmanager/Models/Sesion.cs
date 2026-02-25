@@ -14,16 +14,25 @@ namespace Cursmanager.Models
         [DataType(DataType.Date)]
         public DateTime Fecha { get; set; }
 
-        [Required(ErrorMessage = "El tema o descripción es obligatorio")]
+        [DataType(DataType.Time)]
+        public TimeSpan Hora { get; set; }
+
+        [Display(Name = "Duración (minutos)")]
+        public int DuracionMinutos { get; set; } = 60;
+
         [MaxLength(200)]
-        public string Tema { get; set; }
+        public string? Tema { get; set; }
 
         [Required]
         public int ClaseId { get; set; }
 
         [ForeignKey("ClaseId")]
-        public virtual Clase Clase { get; set; }
+        public virtual Clase? Clase { get; set; }
+
+        public bool Ejecutada { get; set; } = false;
 
         public virtual ICollection<Asistencia> Asistencias { get; set; } = new List<Asistencia>();
+
+
     }
 }

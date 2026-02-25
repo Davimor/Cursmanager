@@ -73,6 +73,10 @@ namespace Cursmanager.Data
             builder.Entity<Matricula>()
                 .HasQueryFilter(m => PuedeVerTodo || m.Alumno.Asignaciones.Any(asig => asig.Clase.TutorId == CurrentUserId));
 
+            // 4. FILTRO GLOBAL PARA SESIONES
+            builder.Entity<Sesion>()
+                .HasQueryFilter(s => PuedeVerTodo || s.Clase.TutorId == CurrentUserId);
+
             // Evitar que el borrado de una Clase borre en cascada las Asignaciones
             builder.Entity<AsignacionAlumno>()
                 .HasOne(a => a.Clase)

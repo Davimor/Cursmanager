@@ -1,0 +1,87 @@
+﻿@model Cursmanager.Models.ViewModels.PasarListaViewModel
+
+<div class="mb-4">
+    <a asp-action="Index" asp-route-claseId="@Model.ClaseId" class="btn btn-link text-decoration-none p-0 mb-3">
+        <i class="bi bi-arrow-left"></i> Volver a las sesiones
+    </a>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h2 class="mb-0"><i class="bi bi-card-checklist me-2"></i>Pasar Lista</h2>
+            <p class="text-muted mb-0 fs-5 mt-1">
+                Clase: <span class="fw-bold text-primary">@Model.NombreClase</span> |
+                Fecha: <span class="fw-bold text-dark">@Model.Fecha.ToString("dd/MM/yyyy")</span>
+            </p>
+            <p class="text-muted mt-1 mb-0"><i class="bi bi-journal-text me-1"></i> Tema: @Model.Tema</p>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <form asp-action="PasarLista" method="post">
+
+            <input type="hidden" asp-for="SesionId" />
+            <input type="hidden" asp-for="ClaseId" />
+            <input type="hidden" asp-for="Fecha" />
+            <input type="hidden" asp-for="Tema" />
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Alumno</th>
+                            <th class="text-center pe-4" style="width: 150px;">¿Ha asistido?</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Alumnos.Any())
+                        {
+                            <tr>
+                                <td colspan="2" class="text-center py-4 text-muted">
+                                    <i class="bi bi-emoji-frown fs-4 d-block mb-2"></i>
+                                    No hay alumnos matriculados en esta clase.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            /* ⚠️ IMPORTANTE: Usamos un bucle 'for' normal y no un 'foreach'.
+                            Esto es OBLIGATORIO en ASP.NET Core para que al hacer el POST
+                            se envíe una lista ordenada (Alumnos[0], Alumnos[1], etc.) */
+                            @for (int i = 0; i < Model.Alumnos.Count; i++)
+                            {
+                                <tr>
+                                    <td class="fw-bold ps-4">
+                                        @Model.Alumnos[i].NombreCompleto
+
+                                        <input type="hidden" asp-for="Alumnos[i].AsistenciaId" />
+                                        <input type="hidden" asp-for="Alumnos[i].AlumnoId" />
+                                        <input type="hidden" asp-for="Alumnos[i].NombreCompleto" />
+                                    </td>
+                                    <td class="text-center pe-4">
+                                        <div class="form-check form-switch d-flex justify-content-center m-0">
+                                            <input class="form-check-input shadow-none cursor-pointer"
+                                                   type="checkbox"
+                                                   role="switch"
+                                                   style="width: 3.5em; height: 1.75em;"
+                                                   asp-for="Alumnos[i].Asistio">
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-footer bg-light border-top p-3 d-flex justify-content-end gap-2">
+                <a asp-action="Index" asp-route-claseId="@Model.ClaseId" class="btn btn-link text-muted text-decoration-none px-4">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm" @(!Model.Alumnos.Any() ? "disabled" : "")>
+                    <i class="bi bi-save me-1"></i> Guardar Asistencia
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

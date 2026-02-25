@@ -1,0 +1,59 @@
+﻿@model Cursmanager.Models.Sesion
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>Nueva Sesión</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">Clase: <span class="fw-bold text-dark">@ViewBag.NombreClase</span></p>
+
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="ClaseId" />
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label asp-for="Fecha" class="form-label fw-bold">Fecha</label>
+                            <input asp-for="Fecha" class="form-control" type="date" />
+                            <span asp-validation-for="Fecha" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Hora" class="form-label fw-bold">Hora de inicio</label>
+                            <input asp-for="Hora" class="form-control" type="time" />
+                            <span asp-validation-for="Hora" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="DuracionMinutos" class="form-label fw-bold">Duración (min)</label>
+                            <input asp-for="DuracionMinutos" class="form-control" type="number" step="15" min="15" max="300" />
+                            <span asp-validation-for="DuracionMinutos" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Tema" class="form-label fw-bold">Tema impartido</label>
+                        <input asp-for="Tema" class="form-control" placeholder="Ej: Los 10 mandamientos" autocomplete="off" />
+                        <span asp-validation-for="Tema" class="text-danger text-sm"></span>
+                        <div class="form-text">Breve descripción de lo que se va a dar en clase.</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" asp-route-claseId="@Model.ClaseId" class="btn btn-link text-muted text-decoration-none me-md-2">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success px-4 fw-bold shadow-sm">
+                            <i class="bi bi-calendar-check me-1"></i> Programar Sesión
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

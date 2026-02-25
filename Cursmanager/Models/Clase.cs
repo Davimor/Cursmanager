@@ -19,7 +19,7 @@ namespace Cursmanager.Models
         public Aula? Aula { get; set; }
 
         public int EtapaId { get; set; }
-        public Etapa? Etapa { get; set; } // <-- NUEVO NIVEL
+        public Etapa? Etapa { get; set; }
 
         // Relación con el Maestro (Usuario con rol Maestro)
         public string? TutorId { get; set; }
