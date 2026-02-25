@@ -17,25 +17,7 @@ public class UsuariosController : Controller
         _roleManager = roleManager;
     }
 
-    // LISTADO DE USUARIOS
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Index()
-    {
-        
-        var usuarios = await _userManager.Users
-            .Select(u => new UsuarioViewModel
-            {
-                Id = u.Id,
-                Email = u.Email,
-                NombreCompleto = u.NombreCompleto,
-                Rol = u.Rol
-            }).ToListAsync();
-
-        return View(usuarios);
-    }
-
     // GET: Usuarios/Create
-    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create()
     {
         var rolesDb = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
@@ -46,7 +28,6 @@ public class UsuariosController : Controller
     // POST: Usuarios/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(UsuarioPersonalizado model, string password)
     {
         if (ModelState.IsValid)
@@ -65,7 +46,7 @@ public class UsuariosController : Controller
             {
                 // Asignamos el rol en la tabla de Identity
                 await _userManager.AddToRoleAsync(user, model.Rol);
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction("Index", "Admin");
             }
             foreach (var error in result.Errors) ModelState.AddModelError("", error.Description);
         }
@@ -75,7 +56,6 @@ public class UsuariosController : Controller
     }
 
     // GET: Usuarios/Edit/5
-    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(string id)
     {
         var user = await _userManager.FindByIdAsync(id);
@@ -89,7 +69,6 @@ public class UsuariosController : Controller
     // POST: Usuarios/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(string id, UsuarioPersonalizado model)
     {
         var user = await _userManager.FindByIdAsync(id);
@@ -114,7 +93,7 @@ public class UsuariosController : Controller
         }
 
         var result = await _userManager.UpdateAsync(user);
-        if (result.Succeeded) return RedirectToAction(nameof(Index));
+        if (result.Succeeded) return RedirectToAction("Index", "Admin");
 
         var rolesDb = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
         ViewBag.Roles = new SelectList(rolesDb);
@@ -149,7 +128,7 @@ public class UsuariosController : Controller
         if (result.Succeeded)
         {
             TempData["Mensaje"] = $"Contraseña actualizada para {user.Email}";
-            return RedirectToAction("Index"); // Vuelve al listado de usuarios
+            return RedirectToAction("Index", "Admin"); // Vuelve al listado de usuarios
         }
 
         foreach (var error in result.Errors)

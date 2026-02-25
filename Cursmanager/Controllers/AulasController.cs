@@ -4,13 +4,12 @@ using Cursmanager.Data;
 using Cursmanager.Models;
 using Microsoft.AspNetCore.Authorization;
 
-[Authorize]
+[Authorize(Roles = "Admin, Parroco")]
 public class AulasController : Controller
 {
     private readonly ApplicationDbContext _context;
     public AulasController(ApplicationDbContext context) => _context = context;
 
-    public async Task<IActionResult> Index() => View(await _context.Aulas.ToListAsync());
 
     public IActionResult Create() => View();
 
@@ -22,7 +21,7 @@ public class AulasController : Controller
         {
             _context.Add(aula);
             await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Admin");
         }
         return View(aula);
     }
@@ -42,7 +41,7 @@ public class AulasController : Controller
             _context.Update(aula);
             await _context.SaveChangesAsync();
         }
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction("Index", "Admin");
     }
 
     public async Task<IActionResult> Edit(int? id)
@@ -70,7 +69,7 @@ public class AulasController : Controller
                 if (!_context.Aulas.Any(e => e.Id == aula.Id)) return NotFound();
                 else throw;
             }
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Admin");
         }
         return View(aula);
     }
