@@ -16,7 +16,7 @@ public class CursosController : Controller
         _userManager = userManager;
     } 
 
-    public async Task<IActionResult> Index() => View(await _context.Cursos.ToListAsync());
+    public async Task<IActionResult> Index() => View(await _context.Cursos.OrderByDescending(c=>c.Nombre).ToListAsync());
 
     public IActionResult Create() => View();
 
@@ -28,6 +28,14 @@ public class CursosController : Controller
         {
             _context.Add(curso);
             await _context.SaveChangesAsync();
+
+            if (curso.Activo)
+            {
+                // Apagamos todos los demás
+                await DesactivarOtrosCursosAsync(curso.Id);
+                await _context.SaveChangesAsync(); // Guardamos el "apagado" de los otros
+            }
+
             return RedirectToAction(nameof(Index));
         }
         return View(curso);
@@ -76,6 +84,13 @@ public class CursosController : Controller
             try
             {
                 _context.Update(curso);
+
+                if (curso.Activo)
+                {
+                    // Apagamos el resto
+                    await DesactivarOtrosCursosAsync(curso.Id);
+                }
+
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException)
@@ -172,6 +187,7 @@ public class CursosController : Controller
 
         ViewBag.CursoNombre = curso.Nombre;
         ViewBag.CursoId = curso.Id;
+        ViewBag.EtapaId = new SelectList(await _context.Etapas.OrderBy(e => e.Nombre).ToListAsync(), "Id", "Nombre");
 
         return View(alumnosNoMatriculados);
     }
@@ -179,7 +195,7 @@ public class CursosController : Controller
     // POST: Cursos/GuardarMatriculasMasivas
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> GuardarMatriculasMasivas(int cursoId, List<int> alumnosSeleccionados)
+    public async Task<IActionResult> GuardarMatriculasMasivas(int cursoId, List<int> alumnosSeleccionados, int etapaId)
     {
         if (alumnosSeleccionados != null && alumnosSeleccionados.Any())
         {
@@ -187,6 +203,7 @@ public class CursosController : Controller
             {
                 CursoId = cursoId,
                 AlumnoId = alumnoId,
+                EtapaId = etapaId,
                 FechaMatricula = DateTime.Now
             }).ToList();
 
@@ -196,6 +213,23 @@ public class CursosController : Controller
 
         // Volvemos a la pantalla de detalles del curso
         return RedirectToAction(nameof(Detail), new { id = cursoId });
+    }
+
+    private async Task DesactivarOtrosCursosAsync(int cursoActualId)
+    {
+        // Buscamos todos los cursos que estén activos EXCEPTO el que estamos guardando
+        var cursosActivosAntiguos = await _context.Cursos
+            .Where(c => c.Activo == true && c.Id != cursoActualId)
+            .ToListAsync();
+
+        if (cursosActivosAntiguos.Any())
+        {
+            foreach (var curso in cursosActivosAntiguos)
+            {
+                curso.Activo = false;
+                _context.Update(curso);
+            }
+        }
     }
 
 }

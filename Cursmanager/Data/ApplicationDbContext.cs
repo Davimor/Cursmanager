@@ -56,6 +56,7 @@ namespace Cursmanager.Data
         public DbSet<Matricula> Matriculas { get; set; }
         public DbSet<Sesion> Sesiones { get; set; }
         public DbSet<Asistencia> Asistencias { get; set; }
+        public DbSet<SacramentoAlumno> SacramentosAlumnos { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

@@ -80,7 +80,7 @@
                                 <div class="btn-group">
                                     <a asp-action="Edit" asp-route-id="@alumno.Id" class="btn btn-warning btn-sm">Ficha</a>
                                     <a asp-action="Matricular" asp-route-id="@alumno.Id" 
-                                       class="btn btn-sm btn-outline-success @(alumno.EstaMatriculado ? "disabled" : "")" >
+                                       class="btn btn-sm btn-success @(alumno.EstaMatriculado ? "disabled" : "")" >
                                         Matricular
                                     </a>
                                     @if (User.IsInRole("Admin") || User.IsInRole("Parroco"))

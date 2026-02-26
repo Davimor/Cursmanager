@@ -1,4 +1,4 @@
-﻿@model Cursmanager.Models.Alumno
+﻿@model Cursmanager.Models.ViewModels.FichaAlumnoViewModel
 
 @{
     ViewData["Title"] = "Ficha del Alumno";
@@ -13,13 +13,13 @@
                     <li class="breadcrumb-item active text-muted" aria-current="page">Ficha del alumno</li>
                 </ol>
             </nav>
-            <h2 class="fw-light m-0">@Model.Nombre @Model.Ape1 @Model.Ape2</h2>
+            <h2 class="fw-light m-0">@Model.Alumno.Nombre @Model.Alumno.Ape1 @Model.Alumno.Ape2</h2>
         </div>
         <div class="d-flex gap-2">
             <a asp-action="Index" class="btn btn-outline-secondary shadow-sm">
                 <i class="bi bi-arrow-left me-1"></i> Volver
             </a>
-            <a asp-action="Matricular" asp-route-id="@Model.Id" class="btn btn-success shadow-sm">
+            <a asp-action="Matricular" asp-route-id="@Model.Alumno.Id" class="btn btn-success shadow-sm">
                 <i class="bi bi-journal-plus me-1"></i> Matricular en Curso
             </a>
         </div>
@@ -29,8 +29,8 @@
         <div class="col-lg-5 mb-4">
             <form asp-action="Edit">
                 <div asp-validation-summary="ModelOnly" class="alert bg-soft-danger small"></div>
-                <input type="hidden" asp-for="Id" />
-                <input type="hidden" asp-for="IsDeleted" />
+                <input type="hidden" asp-for="Alumno.Id" />
+                <input type="hidden" asp-for="Alumno.IsDeleted" />
 
                 <div class="card shadow-sm mb-4 border-0 border-top border-primary border-4">
                     <div class="card-header bg-white py-3">
@@ -38,62 +38,37 @@
                     </div>
                     <div class="card-body p-4 bg-light">
                         <div class="mb-3">
-                            <label asp-for="Nombre" class="form-label fw-semibold">Nombre</label>
-                            <input asp-for="Nombre" class="form-control bg-white" placeholder="Ej. Ana" />
+                            <label asp-for="Alumno.Nombre" class="form-label fw-semibold">Nombre</label>
+                            <input asp-for="Alumno.Nombre" class="form-control bg-white" placeholder="Ej. Ana" />
                         </div>
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label asp-for="Ape1" class="form-label fw-semibold">Primer Apellido</label>
-                                <input asp-for="Ape1" class="form-control bg-white" />
+                                <label asp-for="Alumno.Ape1" class="form-label fw-semibold">Primer Apellido</label>
+                                <input asp-for="Alumno.Ape1" class="form-control bg-white" />
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label asp-for="Ape2" class="form-label fw-semibold">Segundo Apellido</label>
-                                <input asp-for="Ape2" class="form-control bg-white" />
+                                <label asp-for="Alumno.Ape2" class="form-label fw-semibold">Segundo Apellido</label>
+                                <input asp-for="Alumno.Ape2" class="form-control bg-white" />
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label asp-for="FechaNacimiento" class="form-label fw-semibold">Fecha de Nacimiento</label>
-                            <input asp-for="FechaNacimiento" class="form-control bg-white" type="date" />
+                            <label asp-for="Alumno.FechaNacimiento" class="form-label fw-semibold">Fecha de Nacimiento</label>
+                            <input asp-for="Alumno.FechaNacimiento" class="form-control bg-white" type="date" />
                         </div>
                         <div class="mb-3">
-                            <label asp-for="Email" class="form-label fw-semibold">Email</label>
-                            <input asp-for="Email" class="form-control bg-white" placeholder="usuario@email.com" />
+                            <label asp-for="Alumno.Email" class="form-label fw-semibold">Email</label>
+                            <input asp-for="Alumno.Email" class="form-control bg-white" placeholder="usuario@email.com" />
                         </div>
                         <div class="mb-3">
-                            <label asp-for="Direccion" class="form-label fw-semibold">Dirección</label>
-                            <input asp-for="Direccion" class="form-control bg-white" />
+                            <label asp-for="Alumno.Direccion" class="form-label fw-semibold">Dirección</label>
+                            <input asp-for="Alumno.Direccion" class="form-control bg-white" />
                         </div>
                         <div class="mb-3">
-                            <label asp-for="Observaciones" class="form-label fw-semibold">Observaciones</label>
-                            <textarea asp-for="Observaciones" class="form-control bg-white" rows="2"></textarea>
+                            <label asp-for="Alumno.Observaciones" class="form-label fw-semibold">Observaciones</label>
+                            <textarea asp-for="Alumno.Observaciones" class="form-control bg-white" rows="2"></textarea>
                         </div>
                     </div>
-                </div>
-
-                <div class="card shadow-sm mb-4 border-0 border-top border-warning border-4">
-                    <div class="card-header bg-white py-3">
-                        <h6 class="mb-0 text-warning text-dark fw-bold"><i class="bi bi-star-fill me-2"></i>Estado Sacramental</h6>
-                    </div>
-                    <div class="card-body p-4">
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" asp-for="HaHechoComunion" id="chkComunion">
-                            <label class="form-check-label fw-semibold" asp-for="HaHechoComunion">¿Ha realizado la Comunión?</label>
-                        </div>
-                        <div class="form-group mb-4 ps-4 border-start border-2 border-warning" id="divFechaComunion" style="display: @(Model.HaHechoComunion ? "block" : "none")">
-                            <label asp-for="FechaComunion" class="control-label text-muted small">Fecha de Comunión</label>
-                            <input asp-for="FechaComunion" class="form-control form-control-sm" type="date" />
-                        </div>
-
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" asp-for="HaHechoConfirmacion" id="chkConfirmacion">
-                            <label class="form-check-label fw-semibold" asp-for="HaHechoConfirmacion">¿Ha realizado la Confirmación?</label>
-                        </div>
-                        <div class="form-group ps-4 border-start border-2 border-warning" id="divFechaConfirmacion" style="display: @(Model.HaHechoConfirmacion ? "block" : "none")">
-                            <label asp-for="HaHechoConfirmacion" class="control-label text-muted small">Fecha de Confirmación</label>
-                            <input asp-for="HaHechoConfirmacion" class="form-control form-control-sm" type="date" />
-                        </div>
-                    </div>
-                </div>
+                </div>               
 
                 <button type="submit" class="btn btn-primary w-100 shadow py-2 fw-bold text-uppercase tracking-wide">
                     <i class="bi bi-check2-circle me-1"></i> Actualizar Ficha Completa
@@ -103,10 +78,11 @@
 
         <div class="col-lg-7">
 
+            @* Contactos *@
             <div class="card shadow-sm mb-4 border-0 border-top border-info border-4">
                 <div class="card-header bg-soft-info py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 text-info fw-bold"><i class="bi bi-people me-2"></i>Familiares y Contactos</h6>
-                    <a asp-controller="Contactos" asp-action="Create" asp-route-alumnoId="@Model.Id" class="btn btn-sm btn-info text-white shadow-sm">
+                    <a asp-controller="Contactos" asp-action="Create" asp-route-alumnoId="@Model.Alumno.Id" class="btn btn-sm btn-info text-white shadow-sm">
                         <i class="bi bi-plus-lg me-1"></i> Añadir
                     </a>
                 </div>
@@ -121,9 +97,9 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @if (Model.Contactos != null && Model.Contactos.Any())
+                                @if (Model.Alumno.Contactos != null && Model.Alumno.Contactos.Any())
                                 {
-                                    foreach (var c in Model.Contactos)
+                                    foreach (var c in Model.Alumno.Contactos)
                                     {
                                         <tr>
                                             <td class="ps-4">
@@ -167,22 +143,27 @@
                 </div>
             </div>
 
+            @*Matriculas*@
             <div class="card shadow-sm mb-4 border-0 border-top border-success border-4">
                 <div class="card-header bg-white py-3">
                     <h6 class="mb-0 text-success fw-bold"><i class="bi bi-clock-history me-2"></i>Historial Academico</h6>
                 </div>
                 <div class="card-body p-0">
                     <ul class="list-group list-group-flush">
-                        @if (Model.Matriculas != null && Model.Matriculas.Any())
+                        @if (Model.Alumno.Matriculas != null && Model.Alumno.Matriculas.Any())
                         {
-                            @foreach (var matricula in Model.Matriculas.OrderByDescending(m => m.Curso?.Nombre))
+                            @foreach (var matricula in Model.Alumno.Matriculas.OrderByDescending(m => m.Curso?.Nombre))
                             {
-                                var asignacion = Model.Asignaciones?.FirstOrDefault(a => a.Clase?.CursoId == matricula.CursoId);
+                                var asignacion = Model.Alumno.Asignaciones?.FirstOrDefault(a => a.Clase?.CursoId == matricula.CursoId);
 
                                 <li class="list-group-item d-flex justify-content-between align-items-center p-3 hover-bg-light">
                                     <div>
                                         <h6 class="mb-1 fw-bold text-dark">@matricula.Curso?.Nombre</h6>
                                         <small class="text-muted"><i class="bi bi-calendar-check me-1"></i> Inscrito: @matricula.FechaMatricula.ToString("dd/MM/yyyy")</small>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold text-dark">@matricula.Etapa?.Nombre</h6>
+                                        <small class="text-muted"><i class="bi bi-calendar-check me-1"></i> @matricula.Etapa?.Nombre</small>
                                     </div>
                                     <div>
                                         @if (asignacion != null)
@@ -212,19 +193,44 @@
                 </div>
             </div>
 
+            @*Sacramentos*@
+            <div class="card shadow-sm mb-4 border-0 border-top border-warning border-4">
+                <div class="card-header bg-soft-warning py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 text-warning text-dark fw-bold"><i class="bi bi-star-fill me-2"></i>Historial Sacramental</h6>
+                    <a asp-controller="SacramentosAlumnos" asp-action="Create" asp-route-alumnoId="@Model.Alumno.Id" class="btn btn-sm btn-warning text-dark shadow-sm">
+                        <i class="bi bi-plus-lg me-1"></i> Añadir
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @if (Model.Alumno.Sacramentos != null && Model.Alumno.Sacramentos.Any())
+                        {
+                            @foreach (var sacramento in Model.Alumno.Sacramentos.OrderBy(s => s.Fecha))
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center p-3 hover-bg-light">
+                                    <div>
+                                        <h6 class="mb-1 fw-bold text-dark">@sacramento.Tipo.ToString()</h6>
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar me-1"></i> @(sacramento.Fecha?.ToString("dd/MM/yyyy") ?? "Fecha sin registrar") |
+                                            <i class="bi bi-geo-alt me-1"></i> @(sacramento.Lugar ?? "Lugar sin registrar")
+                                        </small>
+                                    </div>
+                                    <div>
+                                        <a asp-controller="SacramentosAlumnos" asp-action="Edit" asp-route-id="@sacramento.Id" class="btn btn-sm btn-light border text-primary"><i class="bi bi-pencil"></i></a>
+                                    </div>
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="list-group-item p-4 text-center text-muted">
+                                <i class="bi bi-journal-x fs-2 d-block mb-2 text-warning"></i>
+                                No hay sacramentos registrados para este alumno.
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
         </div>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        // Lógica independiente para cada checkbox
-        document.getElementById('chkComunion').addEventListener('change', function() {
-            document.getElementById('divFechaComunion').style.display = this.checked ? 'block' : 'none';
-        });
-
-        document.getElementById('chkConfirmacion').addEventListener('change', function() {
-            document.getElementById('divFechaConfirmacion').style.display = this.checked ? 'block' : 'none';
-        });
-    </script>
-}

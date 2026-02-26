@@ -45,12 +45,6 @@ namespace Cursmanager.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("FechaComunion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("FechaConfirmacion")
-                        .HasColumnType("datetime2");
-
                     b.Property<DateTime>("FechaNacimiento")
                         .HasColumnType("datetime2");
 
@@ -305,6 +299,42 @@ namespace Cursmanager.Data.Migrations
                     b.HasIndex("EtapaId");
 
                     b.ToTable("Matriculas");
+                });
+
+            modelBuilder.Entity("Cursmanager.Models.SacramentoAlumno", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AlumnoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Celebrante")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime?>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Lugar")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlumnoId");
+
+                    b.ToTable("SacramentosAlumnos");
                 });
 
             modelBuilder.Entity("Cursmanager.Models.Sesion", b =>
@@ -654,6 +684,17 @@ namespace Cursmanager.Data.Migrations
                     b.Navigation("Etapa");
                 });
 
+            modelBuilder.Entity("Cursmanager.Models.SacramentoAlumno", b =>
+                {
+                    b.HasOne("Cursmanager.Models.Alumno", "Alumno")
+                        .WithMany("Sacramentos")
+                        .HasForeignKey("AlumnoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Alumno");
+                });
+
             modelBuilder.Entity("Cursmanager.Models.Sesion", b =>
                 {
                     b.HasOne("Cursmanager.Models.Clase", "Clase")
@@ -725,6 +766,8 @@ namespace Cursmanager.Data.Migrations
                     b.Navigation("Contactos");
 
                     b.Navigation("Matriculas");
+
+                    b.Navigation("Sacramentos");
                 });
 
             modelBuilder.Entity("Cursmanager.Models.Clase", b =>

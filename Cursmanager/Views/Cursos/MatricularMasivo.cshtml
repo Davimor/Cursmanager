@@ -13,44 +13,59 @@
             <form asp-action="GuardarMatriculasMasivas" method="post">
                 <input type="hidden" name="cursoId" value="@ViewBag.CursoId" />
 
-                <div class="table-responsive mb-4" style="max-height: 400px; overflow-y: auto;">
-                    <table class="table table-hover table-sm">
-                        <thead class="table-light sticky-top">
+                <div class="card shadow-sm mb-4 border-0 border-top border-primary border-3">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <label for="etapaId" class="form-label fw-bold mb-1">
+                                    <i class="bi bi-diagram-3 me-1"></i> Selecciona la Etapa <span class="text-danger">*</span>
+                                </label>
+                                <select name="etapaId" id="etapaId" class="form-select border-primary" asp-items="ViewBag.EtapaId" required>
+                                    <option value="">-- Obligatorio: Selecciona una etapa --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 text-muted small mt-3 mt-md-0">
+                                <i class="bi bi-info-circle me-1"></i> Todos los alumnos que marques en la lista de abajo serán matriculados en esta etapa.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive mb-4 shadow-sm border rounded" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-hover table-sm mb-0 align-middle">
+                        <thead class="table-light sticky-top shadow-sm">
                             <tr>
-                                <th style="width: 50px;">
+                                <th style="width: 50px;" class="text-center">
                                     <input class="form-check-input" type="checkbox" id="checkAll">
                                 </th>
                                 <th>Nombre del Alumno</th>
-                                <th>Estado Sacramental</th>
+                                <th>Última Matrícula</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var alumno in Model)
                             {
                                 <tr>
-                                    <td>
+                                    <td class="text-center">
                                         <input class="form-check-input alumno-check" type="checkbox" name="alumnosSeleccionados" value="@alumno.Id">
                                     </td>
-                                    <td>@alumno.Nombre @alumno.Ape1 @alumno.Ape2</td>
-                                    <td>
-                                        @if (alumno.HaHechoComunion)
-                                        {
-                                            <span class="badge bg-info">Comunión realizada</span>
-                                        }
+                                    <td class="fw-semibold">@alumno.Nombre @alumno.Ape1 @alumno.Ape2</td>
+                                    <td class="text-muted small">
+                                        -
                                     </td>
                                 </tr>
                             }
                             @if (!Model.Any())
                             {
-                                <tr><td colspan="3" class="text-center text-muted py-3">No hay alumnos disponibles para matricular.</td></tr>
+                                <tr><td colspan="3" class="text-center text-muted py-4"><i class="bi bi-inbox fs-4 d-block mb-2"></i>No hay alumnos disponibles para matricular.</td></tr>
                             }
                         </tbody>
                     </table>
                 </div>
 
                 <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                    <a asp-action="Detail" asp-route-id="@ViewBag.CursoId" class="btn btn-light border">Cancelar</a>
-                    <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i> Guardar Matrículas</button>
+                    <a asp-action="Detail" asp-route-id="@ViewBag.CursoId" class="btn btn-light border shadow-sm">Cancelar</a>
+                    <button type="submit" class="btn btn-success shadow-sm fw-bold"><i class="bi bi-save me-1"></i> Guardar Matrículas</button>
                 </div>
             </form>
         </div>

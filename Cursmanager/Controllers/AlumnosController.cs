@@ -100,12 +100,27 @@ public class AlumnosController : Controller
             .Include(a => a.Asignaciones)
                 .ThenInclude(asig => asig.Clase)
                     .ThenInclude(c => c.Curso)
+            .Include(a => a.Sacramentos)
+            .Include(a => a.Asistencias.Where(asist => asist.Sesion.Ejecutada && asist.Sesion.Clase.Curso.Activo))
             .AsSplitQuery() 
             .FirstOrDefaultAsync(m => m.Id == id && !m.IsDeleted);
 
-        if (alumno == null) return NotFound(); 
+        if (alumno == null) return NotFound();
 
-        return View(alumno);
+        // Calculamos las estadísticas
+        var asistenciasTotales = alumno.Asistencias.Count;
+        var faltas = alumno.Asistencias.Count(a => !a.Asistio);
+        var vino = asistenciasTotales - faltas;
+
+        var viewModel = new FichaAlumnoViewModel
+        {
+            Alumno = alumno,
+            TotalClasesEsteCurso = asistenciasTotales,
+            FaltasEsteCurso = faltas,
+            AsistenciasEsteCurso = vino
+        };
+
+        return View(viewModel);
     }
 
     [HttpPost]
