@@ -5,6 +5,7 @@ using Cursmanager.Data;
 using Cursmanager.Models;
 using Cursmanager.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Cryptography.Xml;
 
 [Authorize]
 public class AlumnosController : Controller
@@ -69,7 +70,7 @@ public class AlumnosController : Controller
     // 2. CREAR: Con los nuevos campos de apellidos
     public IActionResult Create() => View();
 
- 
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Nombre,Ape1,Ape2,Email,FechaNacimiento")] Alumno alumno)
@@ -94,30 +95,53 @@ public class AlumnosController : Controller
         var alumno = await _context.Alumnos
             .Include(a => a.Contactos)
             .Include(a => a.Matriculas)
-                .ThenInclude(m => m.Curso)
+                .ThenInclude(m => m.Etapa)
             .Include(a => a.Matriculas)
                 .ThenInclude(m => m.Etapa)
             .Include(a => a.Asignaciones)
                 .ThenInclude(asig => asig.Clase)
                     .ThenInclude(c => c.Curso)
             .Include(a => a.Sacramentos)
-            .Include(a => a.Asistencias.Where(asist => asist.Sesion.Ejecutada && asist.Sesion.Clase.Curso.Activo))
-            .AsSplitQuery() 
+            .Include(a => a.Asistencias)
+                .ThenInclude(asist => asist.Sesion)
+                    .ThenInclude(s => s.Clase)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(m => m.Id == id && !m.IsDeleted);
 
         if (alumno == null) return NotFound();
 
-        // Calculamos las estadísticas
-        var asistenciasTotales = alumno.Asistencias.Count;
-        var faltas = alumno.Asistencias.Count(a => !a.Asistio);
-        var vino = asistenciasTotales - faltas;
+        // Montamos el Historial Académico año por año
+        var historial = new List<MatriculaConEstadisticas>();
+        // Ordenamos las matrículas (las más nuevas primero)
+        foreach (var matricula in alumno.Matriculas.OrderByDescending(m => m.Curso?.Nombre))
+        {
+            // Buscamos si tiene una clase asignada en ESTE curso
+            var asignacion = alumno.Asignaciones.FirstOrDefault(a => a.Clase?.CursoId == matricula.CursoId);
+
+            // Filtramos las asistencias solo de ESTE curso (y de sesiones ya pasadas)
+            var asistenciasDelCurso = alumno.Asistencias
+                .Where(a => a.Sesion != null &&
+                            a.Sesion.Clase.CursoId == matricula.CursoId &&
+                            a.Sesion.Ejecutada)
+                .ToList();
+
+            var total = asistenciasDelCurso.Count;
+            var faltas = asistenciasDelCurso.Count(a => !a.Asistio);
+
+            historial.Add(new MatriculaConEstadisticas
+            {
+                Matricula = matricula,
+                Asignacion = asignacion,
+                TotalClases = total,
+                Faltas = faltas,
+                Asistencias = total - faltas
+            });
+        }
 
         var viewModel = new FichaAlumnoViewModel
         {
             Alumno = alumno,
-            TotalClasesEsteCurso = asistenciasTotales,
-            FaltasEsteCurso = faltas,
-            AsistenciasEsteCurso = vino
+            HistorialAcademico = historial
         };
 
         return View(viewModel);

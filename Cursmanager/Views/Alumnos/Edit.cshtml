@@ -150,10 +150,11 @@
                 </div>
                 <div class="card-body p-0">
                     <ul class="list-group list-group-flush">
-                        @if (Model.Alumno.Matriculas != null && Model.Alumno.Matriculas.Any())
+                        @if (Model.HistorialAcademico != null && Model.HistorialAcademico.Any())
                         {
-                            @foreach (var matricula in Model.Alumno.Matriculas.OrderByDescending(m => m.Curso?.Nombre))
+                            @foreach (var historial in Model.HistorialAcademico.OrderByDescending(m => m.Matricula.Curso?.Nombre))
                             {
+                                var matricula = historial.Matricula;
                                 var asignacion = Model.Alumno.Asignaciones?.FirstOrDefault(a => a.Clase?.CursoId == matricula.CursoId);
 
                                 <li class="list-group-item d-flex justify-content-between align-items-center p-3 hover-bg-light">
@@ -163,7 +164,7 @@
                                     </div>
                                     <div>
                                         <h6 class="mb-1 fw-bold text-dark">@matricula.Etapa?.Nombre</h6>
-                                        <small class="text-muted"><i class="bi bi-calendar-check me-1"></i> @matricula.Etapa?.Nombre</small>
+                                        <small class="text-muted"><i class="bi bi-calendar-check me-1"></i> @historial.PorcentajeAsistencia %</small>
                                     </div>
                                     <div>
                                         @if (asignacion != null)
@@ -179,6 +180,19 @@
                                             </span>
                                         }
                                     </div>
+
+                                    <div class="bg-light p-3 rounded border">
+                                        <div class="row align-items-center text-center text-sm-start">
+                                            <div class="col-sm-6 border-end">
+                                                <div class="fs-5 fw-bold text-primary">@historial.PorcentajeAsistencia%</div>
+                                            </div>
+                                            <div class="col-sm-6 text-sm-end mt-2 mt-sm-0">
+                                                <div class="small"><span class="fw-bold text-success">@historial.Asistencias</span> Asiste</div>
+                                                <div class="small"><span class="fw-bold text-danger">@historial.Faltas</span> Falta</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                 </li>
                             }
                         }
