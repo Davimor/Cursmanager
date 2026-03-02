@@ -1,0 +1,8 @@
+Copyright (c) 2026 David Pérez
+Todos los derechos reservados.
+
+El código fuente, diseño, arquitectura y base de datos de "Cursmanager" son propiedad exclusiva de David Pérez. 
+
+Queda estrictamente prohibida la copia, reproducción, distribución, publicación, modificación o uso comercial de este software, ya sea de forma total o parcial, sin el consentimiento previo, expreso y por escrito del autor.
+
+Este software se proporciona para uso interno y exclusivo de la organización autorizada.
